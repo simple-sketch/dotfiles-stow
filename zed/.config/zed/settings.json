@@ -9,8 +9,6 @@
   "icon_theme": "Material Icon Theme",
   "project_panel": {
     "dock": "left",
-    "hide_hidden": false,
-    "git_status": true,
     "git_status_indicator": true,
   },
   "agent_servers": {
@@ -31,16 +29,14 @@
     "dock": "right",
     "commit_message_instructions": "Use Conventional Commits format: <type>(<scope>): <description>. Keep the subject imperative, concise, and under 72 characters. Add a short body only when it provides useful context. Return only the commit message, with no quotes or Markdown.",
   },
-  "cli_default_open_behavior": "existing_window",
   // Vim editing, with a Space-leader keymap in keymap.json.
   "vim_mode": true,
   "helix_mode": false,
-  "base_keymap": "Zed",
   "vim": {
-    "default_mode": "normal",
     "toggle_relative_line_numbers": true,
     "use_system_clipboard": "on_yank",
-    "highlight_on_yank_duration": 200,
+    // Smart-case f/t/F/T, matching use_smartcase_search below.
+    "use_smartcase_find": true,
   },
   "which_key": {
     "enabled": true,
@@ -68,7 +64,6 @@
   "vertical_scroll_margin": 5,
   "scroll_beyond_last_line": "off",
   "cursor_blink": false,
-  "reduce_motion": "off", // needs to be turned off if cursor animation is enabled.
   "cursor_animation": {
     "enabled": true,
   },
@@ -79,11 +74,8 @@
   "buffer_font_weight": 600,
   "buffer_line_height": { "custom": 1.35 },
   "ui_font_size": 15,
-  "ui_font_weight": 400,
   "terminal": {
-    "dock": "bottom",
     "font_family": "JetBrainsMono Nerd Font Mono",
-    "font_weight": 400,
     "blinking": "off",
   },
 
@@ -100,28 +92,16 @@
       "vim.yank.background": "#FFD75F",
     },
   },
-  "colorize_brackets": false,
-  "current_line_highlight": "all",
-  "indent_guides": {
-    "enabled": true,
-    "line_width": 1,
-    "active_line_width": 2,
-    "coloring": "fixed",
-    "background_coloring": "disabled",
-  },
-  "show_whitespaces": "selection",
+  "indent_guides": { "active_line_width": 2 },
   "soft_wrap": "bounded",
   "preferred_line_length": 120,
-  "minimap": { "show": "never" },
   "tabs": { "git_status": true },
   "toolbar": {
-    "breadcrumbs": true,
     "quick_actions": false,
     "selections_menu": false,
   },
-  "inlay_hints": { "enabled": false },
-  "diagnostics": { "inline": { "enabled": false } },
   "git": { "inline_blame": { "enabled": false } },
+  // Minimap, inlay hints and inline diagnostics are already off by default (Zed 1.31).
 
   // Treat files as Java-style properties files.
   "file_types": {

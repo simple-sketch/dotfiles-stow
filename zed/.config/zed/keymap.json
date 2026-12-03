@@ -117,7 +117,6 @@
     "bindings": {
       "alt-shift-j": "editor::DuplicateLineDown",
       "alt-shift-k": "editor::DuplicateLineUp",
-      "/": "buffer_search::Deploy",
       // [c / ]c navigate hunks. RestoreFile is intentionally not bound here:
       // the editor does not prompt; use the Git panel for whole-file discard.
       "space g h r": "git::Restore"
@@ -146,9 +145,10 @@
     "bindings": {
       "shift-s": "vim::PushAddSurrounds",
       "shift-x": "vim::Exchange",
-      // Helix-style previous/next syntax sibling and one selection per line.
-      "alt-p": "editor::SelectPreviousSyntaxNode",
-      "alt-n": "editor::SelectNextSyntaxNode",
+      // Helix-style previous/next syntax sibling (same as built-in [n / ]n)
+      // and one selection per line.
+      "alt-p": "vim::SelectPreviousSyntaxNode",
+      "alt-n": "vim::SelectNextSyntaxNode",
       "alt-s": ["editor::SplitSelectionIntoLines", { "keep_selections": true }]
     }
   },
@@ -185,9 +185,9 @@
     }
   },
   {
+    // Zed's Vim keymap already binds Ctrl-W H/J/K/L outside editors and terminals;
+    // add them to terminals (dock or center) and make Ctrl-W W return to the center.
     // Exclude dock editors so Ctrl-W still edits commit messages.
-    // Terminal also covers terminals opened in center panes.
-    // Press Ctrl-W, release, then H/J/K/L.
     // In terminals these chords take precedence over shell/TUI Ctrl-W input.
     "context": "(Dock && !Editor) || Terminal",
     "bindings": {
@@ -200,20 +200,14 @@
     }
   },
   {
-    // Yazi-style navigation and file operations in the project panel.
+    // Yazi-style file operations in the project panel. Zed's Vim keymap already
+    // provides h/j/k/l (with counts), g g, G, Enter, /, Ctrl-U and Ctrl-D here.
     // Zed's native marked-entry behavior remains on shift-up/shift-down.
     "context": "ProjectPanel && not_editing",
     "bindings": {
       "q": "project_panel::ToggleFocus",
-      "h": "project_panel::CollapseSelectedEntry",
-      "j": "menu::SelectNext",
-      "k": "menu::SelectPrevious",
-      "l": "project_panel::ExpandSelectedEntry",
-      "g g": "menu::SelectFirst",
-      "shift-g": "menu::SelectLast",
       "backspace": "project_panel::SelectParent",
 
-      "enter": "project_panel::OpenPermanent",
       "o": "project_panel::Open",
       "shift-o": "workspace::OpenWithSystem",
 
@@ -227,13 +221,10 @@
       "r": "project_panel::Rename",
       ".": "project_panel::ToggleHideHidden",
 
-      "/": "project_panel::NewSearchInDirectory",
       "c c": "workspace::CopyPath",
       "c r": "workspace::CopyRelativePath",
       "u": "project_panel::Undo",
-      "ctrl-r": "project_panel::Redo",
-      "ctrl-u": "project_panel::ScrollUp",
-      "ctrl-d": "project_panel::ScrollDown"
+      "ctrl-r": "project_panel::Redo"
     }
   }
 ]

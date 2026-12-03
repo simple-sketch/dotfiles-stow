@@ -4,8 +4,9 @@ This configuration uses Zed's Vim mode in editors and list navigation in panels.
 It uses a small Space leader in editors, empty panes, and non-editing panel lists.
 It also uses some Helix selection keys. One key set covers common tasks without a new modal system.
 The theme and icon theme need their named extensions.
-Panel contexts and built-in keys were checked against Zed 1.25.3
-(`8dd255c3eafb5231056fe4e6f601cedd011f1c93`).
+Panel contexts and built-in keys were checked against Zed 1.31.0
+(`d62d34e7670e83f6972ce583a54530bab66e8d9e`). Bindings and settings that Zed
+already provides by default are left out of the config files.
 
 ## Install
 
@@ -31,12 +32,14 @@ stow --delete --target="$HOME" zed
   Deletes and changes preserve the system clipboard; use `"+p` to paste from it
   explicitly after a deletion.
 - Space is the leader. Pause for 500 ms to see the available key continuations.
-- Smart-case search: lowercase queries ignore case; uppercase makes it exact.
-- Manual save and formatting. Use `:w`, `Ctrl-s`, or `Space w w` to save, and
-  `Space c f` to format on demand. Formatting on save is disabled; project
-  settings can override user defaults.
-- Automatic indentation, indentation on paste, LSP formatting on supported
-  trigger characters, and whitespace cleanup use Zed's built-in defaults.
+- Smart-case search and `f`/`t` motions: lowercase ignores case; uppercase makes it exact.
+- `/` and `?` use Vim search, which is regex by default.
+- Files autosave one second after the last edit; `:w`, `Ctrl-s`, or `Space w w`
+  save immediately. Formatting is manual: use `Space c f`. Formatting on save and
+  on-type (trigger-character) formatting are disabled; project settings can
+  override user defaults.
+- Automatic indentation, indentation on paste, and whitespace cleanup use Zed's
+  built-in defaults.
   Java and Python inherit four-space indentation; JS/TS/TSX override it to two.
 - Java keeps JDTLS formatting. It requires the Java extension and a working JDK;
   see [Zed's Java documentation](https://zed.dev/docs/languages/java).
@@ -74,19 +77,23 @@ in the Git panel, settings, welcome screen, and image viewer.
 | `Space f b` | Pick an open buffer in the current pane |
 | `Space b b` | Pick an open buffer across panes in the editor |
 | `Space f l` | Search in the current buffer |
+| `Space f e` | Reveal the current file in the project panel |
 | `Space f s` / `Space f S` | Find symbol in file / project |
 | `Space f p` | Open recent project |
 | `Space e` | Toggle project panel focus |
 | `Space r` | Open text replacement, seeded from cursor/selection |
-| `n` / `Shift-n` | Next / previous search match in Vim Normal mode |
+| `n` / `Shift-n` | Next / previous match in project search results |
 | `Space c r` | Rename symbol through the language server |
 | `Space c a` | Code actions |
 | `Space c f` | Format |
+| `Space c o` | Organize imports |
+| `Space c s` / `Ctrl-Shift-Space` | Signature help (the latter also in Insert mode) |
 | `Space x x` | Project diagnostics |
 | `Space m p` | Toggle the current Markdown file’s preview/source |
 | `Space g g` | Toggle Git panel focus |
 | `Space g d` | Open file diff (Normal mode) |
 | `Space g f` | Open Git file history |
+| `Space g b` | Toggle Git blame |
 | `Space g h p` | Preview/toggle selected Git hunks |
 | `Space g h r` | Restore selected Git hunks (Normal mode; discards changes) |
 | `Space t t` | Toggle terminal panel |
@@ -96,7 +103,11 @@ in the Git panel, settings, welcome screen, and image viewer.
 | `Space w v` / `Space w s` | Split right / below |
 | `Ctrl-w h/j/k/l` | Focus pane or dock left / down / up / right |
 | `Ctrl-Alt-1` | Focus the active center pane (all Vim modes and panels) |
-| `Space b d` | Close active tab, with normal save prompts |
+| `Space b d` / `Space b o` | Close active tab / other tabs, with normal save prompts |
+| `Alt-j` / `Alt-k` | Move line or selection down / up |
+| `Alt-Shift-j` / `Alt-Shift-k` | Duplicate line down / up (Normal mode) |
+| `j k` in Insert mode | Return to Normal mode |
+| `iq` / `aq`, `ib` / `ab` | Any quotes / any brackets (`Q` / `B`: syntax-aware) |
 | `Space u i` | Toggle inlay hints |
 | `Space u w` | Toggle line wrapping |
 | `Space u z` | Toggle focused pane zoom |
@@ -133,6 +144,10 @@ When the Project Panel has focus, its file operations use familiar Yazi keys:
 | `a` / `A` | Create file / directory |
 | `r` / `.` | Rename / toggle hidden files |
 | `Backspace` / `q` | Select parent / leave panel focus |
+| `Shift-O` | Open with the system application |
+| `c c` / `c r` | Copy absolute / relative path |
+| `u` / `Ctrl-r` | Undo / redo the last file operation |
+| `/` | Search inside the selected directory |
 
 `A` is written as `Shift-A` in Zed's keymap syntax. Mark multiple entries with
 `Shift-Up` / `Shift-Down`, which is the Project Panel's native equivalent of
@@ -159,7 +174,7 @@ server; install a language extension from Zed when the language is not bundled.
 | --- | --- |
 | `Space .` | Show jump labels at visible word starts; type a label to jump |
 | `Alt-o` / `Alt-i` | Expand / shrink a syntax selection |
-| `Alt-p` / `Alt-n` in Visual mode | Select previous / next syntax sibling |
+| `Alt-p` / `Alt-n` in Visual mode | Select previous / next syntax sibling (also built-in `[n` / `]n`) |
 | `Alt-s` in Visual mode | Split selection into a selection per line |
 | `Alt-w` / `Alt-b` / `Alt-e` | Next subword start / previous start / next end |
 | `S` in Visual mode, then a delimiter | Surround selection |
@@ -183,6 +198,9 @@ These already ship with Zed's Vim mode, so the keymap does not duplicate them.
 | --- | --- |
 | `gd` / `gD` / `gy` / `gI` | Definition / declaration / type / implementation |
 | `gA` or `grr` | Find all references |
+| `grn` / `gra` / `gri` / `grt` | Rename / code actions / implementation / type definition |
+| `[x` / `]x` | Select larger / smaller syntax node |
+| `do` / `dp` | Toggle hunk diff / restore hunk |
 | `K` / `g.` | Hover / code actions |
 | `[d` / `]d` | Previous / next diagnostic |
 | `[c` / `]c` | Previous / next Git change |
@@ -215,4 +233,4 @@ follow the [official Vim guide](https://zed.dev/docs/vim) and
 [keybinding guide](https://zed.dev/docs/key-bindings); selection shortcuts take
 inspiration from the [Helix keymap](https://docs.helix-editor.com/keymap.html).
 
-Version-specific reference: [Zed Vim keymap](https://github.com/zed-industries/zed/blob/8dd255c3eafb5231056fe4e6f601cedd011f1c93/assets/keymaps/vim.json).
+Version-specific reference: [Zed Vim keymap](https://github.com/zed-industries/zed/blob/d62d34e7670e83f6972ce583a54530bab66e8d9e/assets/keymaps/vim.json).

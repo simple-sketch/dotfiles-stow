@@ -130,6 +130,7 @@ input type:touchpad {
 # US/LT layouts.
 input "type:keyboard" {
     xkb_layout "us,lt"
+    xkb_numlock enabled
 }
 
 # Super+\ cycles layouts through Noctalia.

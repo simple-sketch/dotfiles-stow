@@ -14,9 +14,6 @@
 # Downloaded Yazi plugins; restore with `ya pkg install`.
 /yazi/.config/yazi/plugins/
 
-# Generated Thunar keyboard shortcuts.
-/thunar/.config/Thunar/accels.scm
-
 # Keep Newsboat state outside this public repository.
 /newsboat/.newsboat/*
 !/newsboat/.newsboat/config

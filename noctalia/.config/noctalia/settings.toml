@@ -149,6 +149,10 @@ enabled = false
 builtin = "Nord"
 mode = "dark"
 
+    [theme.templates]
+    enable_builtin_templates = true
+    builtin_ids = [ "luciole" ]
+
 [wallpaper]
 directory = "~/Pictures/Wallpapers"
 

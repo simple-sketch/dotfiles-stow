@@ -79,8 +79,8 @@ for_window [app_id="(?i)^dev[.]zed[.]Zed$"] move container to workspace number 2
 # Swayimg: workspace 4; app config disables overlay mode.
 for_window [app_id="^swayimg$"] move container to workspace number 4, workspace number 4
 
-# VLC: workspace 5.
-for_window [app_id="(?i)^vlc$"] move container to workspace number 5, workspace number 5
+# Celluloid: workspace 5; keep the screen awake while a video is visible.
+for_window [app_id="^io[.]github[.]celluloid_player[.]Celluloid$"] move container to workspace number 5, workspace number 5, inhibit_idle visible
 
 # Window switcher.
 set $window_switcher_overview noctalia msg window-switcher
@@ -314,3 +314,4 @@ bindsym --locked --no-repeat XF86AudioStop exec noctalia msg media stop
 # Screenshots through Noctalia; the configured region capture opens Satty.
 bindsym --no-repeat Print exec noctalia msg screenshot-region
 bindsym --no-repeat Shift+Print exec noctalia msg screenshot-fullscreen
+

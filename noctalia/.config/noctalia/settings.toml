@@ -1,6 +1,7 @@
 config_version = 14
 
 [bar.default]
+compositor_blur = false
 center = [ "clock", "privacy", "control-center", "theme_mode", "power_profile" ]
 end = [
     "media",
@@ -22,6 +23,12 @@ follow_focused_output = true
 
 [osd]
 follow_focused_output = true
+
+    [osd.kinds]
+    lock_keys = false
+
+[control_center.media]
+show_visualizer = false
 
 [battery]
 warning_threshold = 15

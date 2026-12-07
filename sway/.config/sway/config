@@ -9,8 +9,8 @@ set $up k
 set $right l
 
 # Floating-window size (% of current workspace).
-set $floating_width 45
-set $floating_height 55
+set $floating_width 60
+set $floating_height 70
 
 # Match the GTK/XWayland cursor.
 seat * xcursor_theme Bibata-Modern-Ice 24

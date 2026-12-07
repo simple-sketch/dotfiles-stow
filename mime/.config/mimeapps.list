@@ -1,5 +1,13 @@
 
 [Default Applications]
+application/x-yaml=vim.desktop;
+application/json=vim.desktop;
+application/toml=vim.desktop;
+application/x-zerosize=vim.desktop;
+application/x-shellscript=vim.desktop;
+text/markdown=vim.desktop;
+text/x-shellscript=vim.desktop;
+text/plain=vim.desktop;
 application/vnd.appimage=appimage-runner.desktop;
 image/avif=swayimg.desktop;
 image/bmp=swayimg.desktop;

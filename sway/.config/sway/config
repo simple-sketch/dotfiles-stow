@@ -45,6 +45,7 @@ for_window [app_id="^flameshot$"] floating enable, resize set width $floating_wi
 for_window [app_id="^com[.]gabm[.]satty$"] floating enable, resize set width $floating_width ppt height $floating_height ppt, move position center
 for_window [app_id="^dev[.]noctalia[.]Noctalia$"] floating enable, resize set width $floating_width ppt height $floating_height ppt, move position center
 for_window [app_id="^dev[.]noctalia[.]luciole$"] floating enable, resize set width $floating_width ppt height $floating_height ppt, move position center
+for_window [app_id="^io[.]github[.]kolunmi[.]Bazaar$"] floating enable, resize set width $floating_width ppt height $floating_height ppt, move position center
 
 
 # Sway already floats typed dialogs; the generic rule sizes them.

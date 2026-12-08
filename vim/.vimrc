@@ -25,19 +25,8 @@ packadd! editorconfig
 packadd! hlyank
 packadd! matchit
 
-# Quiet One Dark: keep syntax distinctions, but make comments readable.
-# Configure before plugins load: onedark caches its palette on first use.
-g:onedark_terminal_italics = 0
-g:onedark_hide_endofbuffer = 1
-g:onedark_color_overrides = {
-  foreground: {gui: '#C8CCD4', cterm: '252', cterm16: 'NONE'},
-  white: {gui: '#C8CCD4', cterm: '252', cterm16: '15'},
-  comment_grey: {gui: '#929BAA', cterm: '247', cterm16: '7'},
-  gutter_fg_grey: {gui: '#737D8C', cterm: '243', cterm16: '8'},
-  blue: {gui: '#82B1D6', cterm: '110', cterm16: '4'},
-  purple: {gui: '#B69ACB', cterm: '139', cterm16: '5'},
-  cyan: {gui: '#83B9B5', cterm: '109', cterm16: '6'},
-}
+# Dracula: vivid, high-contrast palette. Configure before it loads.
+g:dracula_italic = 0
 
 # Bootstrap the minimalist vim-plug manager once.
 final vim_dir = expand('~/.vim')
@@ -68,7 +57,7 @@ endif
 if filereadable(plug_path)
   plug#begin(vim_dir .. '/plugged')
 
-  Plug 'joshdick/onedark.vim'
+  Plug 'dracula/vim', { 'as': 'dracula' }
   Plug 'cohama/lexima.vim'
   Plug 'tpope/vim-repeat'
   Plug 'tpope/vim-surround'
@@ -87,8 +76,8 @@ if filereadable(plug_path)
         execute 'PlugInstall --sync'
         # plug#end() loads newly installed plugins, but the colorscheme check
         # below has already run during startup, so apply it on the first run.
-        if !empty(globpath(&runtimepath, 'colors/onedark.vim'))
-          colorscheme onedark
+        if !empty(globpath(&runtimepath, 'colors/dracula.vim'))
+          colorscheme dracula
         endif
         return
       endif
@@ -181,8 +170,8 @@ if has('termguicolors')
 endif
 
 set background=dark
-if !empty(globpath(&runtimepath, 'colors/onedark.vim'))
-  colorscheme onedark
+if !empty(globpath(&runtimepath, 'colors/dracula.vim'))
+  colorscheme dracula
 endif
 
 # Keep recovery files out of project directories.

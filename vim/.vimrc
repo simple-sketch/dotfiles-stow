@@ -188,6 +188,10 @@ set statusline=%<%f\ %h%m%r%=%{g:SearchMatchCount()}%y\ %l:%c\ %P
 set splitbelow
 set splitright
 set updatetime=250
+set shortmess+=I # Skip the intro screen.
+# Window title: file name, modified flag, and its directory.
+set title
+set titlestring=%t%(\ %M%)%(\ (%{expand('%:~:h')})%)\ -\ Vim
 
 if has('unnamedplus')
   set clipboard=unnamedplus

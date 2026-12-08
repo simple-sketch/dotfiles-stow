@@ -6,8 +6,9 @@ vim9script
 set nomodeline
 set confirm
 
-# Vim enables Kitty's CSI-u key protocol in Kitty, Foot, and Ghostty. It can
-# make a physical Escape fail to match an <Esc> mapping, so use legacy keys.
+# Vim enables Kitty's CSI-u key protocol in Kitty, Foot, and Ghostty. It makes
+# a physical Escape fail to match any <Esc> mapping (verified on 9.2.1031),
+# including <Esc><Esc> below and lexima's Insert-mode <Esc>, so use legacy keys.
 if &term =~# 'kitty\|foot\|ghostty'
   set keyprotocol=kitty:none,foot:none,ghostty:none
   &term = &term
@@ -16,12 +17,16 @@ endif
 g:mapleader = ' '
 g:maplocalleader = ' '
 
-# Briefly show the region copied by a yank.
+# Briefly show the region copied by a yank or inserted by a put.
 g:hlyank_duration = 200
+g:hlput_enable = true
+g:hlput_duration = 200
 
 # Useful packages bundled with Vim 9.
+packadd! cfilter      # :Cfilter / :Lfilter to narrow quickfix and location lists
 packadd! comment
 packadd! editorconfig
+packadd! helptoc      # :HelpToc outline for help, man and markdown buffers
 packadd! hlyank
 packadd! matchit
 
@@ -110,20 +115,44 @@ set tabstop=4
 set hidden
 set linebreak
 set breakindent
-# Avoid stale blank regions caused by terminal scrolling redraw glitches.
-set nosmoothscroll
+# Send each redraw to the terminal atomically (DEC 2026, supported by Foot);
+# avoids tearing and stale regions during scrolling.
+set termsync
+# Align similar lines and use a better diff algorithm in diff mode.
+set diffopt+=linematch:60,algorithm:histogram
 
 # Search and command-line completion.
 set ignorecase
 set smartcase
 set hlsearch
-set wildmode=longest:full,full
-set wildoptions=pum
 
 if executable('rg')
   set grepprg=rg\ --vimgrep\ --smart-case
   set grepformat=%f:%l:%c:%m
 endif
+
+# Command-line autocompletion: show the popup menu while typing :, / and ?.
+# Nothing is selected until <Tab>, so <CR> runs exactly what was typed.
+set wildmode=noselect:lastused,full
+set wildoptions=pum,fuzzy
+augroup CmdlineAutocomplete
+  autocmd!
+  autocmd CmdlineChanged [:\/\?] wildtrigger()
+augroup END
+# Keep <Up>/<Down> for command-line history while the menu is shown.
+cnoremap <expr> <Up>   wildmenumode() ? "\<C-E>\<Up>"   : "\<Up>"
+cnoremap <expr> <Down> wildmenumode() ? "\<C-E>\<Down>" : "\<Down>"
+
+# Insert-mode autocompletion from this buffer, other windows, listed and
+# unloaded buffers (5 matches each). <Tab>/<S-Tab> pick, <C-y> accepts,
+# <C-e> dismisses; lexima's <CR> closes the menu and inserts a newline.
+set autocomplete
+set complete=.^5,w^5,b^5,u^5
+set completeopt=menuone,noselect,fuzzy,popup
+set pumheight=10
+set pumborder=round
+inoremap <expr> <Tab>   pumvisible() ? "\<C-n>" : "\<Tab>"
+inoremap <expr> <S-Tab> pumvisible() ? "\<C-p>" : "\<S-Tab>"
 
 # Show the current search match and total while matches are highlighted.
 def g:SearchMatchCount(): string
@@ -153,7 +182,6 @@ set signcolumn=yes
 # Mark only the current line number, not a stripe across the code.
 set cursorline
 set cursorlineopt=number
-set scrolloff=5
 set sidescrolloff=5
 set laststatus=2
 set statusline=%<%f\ %h%m%r%=%{g:SearchMatchCount()}%y\ %l:%c\ %P

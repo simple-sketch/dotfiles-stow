@@ -35,9 +35,6 @@ packadd! helptoc      # :HelpToc outline for help, man and markdown buffers
 packadd! hlyank
 packadd! matchit
 
-# Dracula: vivid, high-contrast palette. Configure before it loads.
-g:dracula_italic = 0
-
 # Bootstrap the minimalist vim-plug manager once.
 final vim_dir = expand('~/.vim')
 final plug_path = vim_dir .. '/autoload/plug.vim'
@@ -67,7 +64,7 @@ endif
 if filereadable(plug_path)
   plug#begin(vim_dir .. '/plugged')
 
-  Plug 'dracula/vim', { 'as': 'dracula' }
+  Plug 'rose-pine/vim', { 'as': 'rose-pine' }
   Plug 'cohama/lexima.vim'
   Plug 'tpope/vim-repeat'
   Plug 'tpope/vim-surround'
@@ -83,11 +80,7 @@ if filereadable(plug_path)
     for plugin in values(g:plugs)
       if !isdirectory(get(plugin, 'dir', ''))
         execute 'PlugInstall --sync'
-        # plug#end() loads newly installed plugins, but the colorscheme check
-        # below has already run during startup, so apply it on the first run.
-        if !empty(globpath(&runtimepath, 'colors/dracula.vim'))
-          colorscheme dracula
-        endif
+        silent! colorscheme rosepine
         return
       endif
     endfor
@@ -101,10 +94,8 @@ else
   Error('vim-plug is unavailable; check curl/network access and restart Vim')
 endif
 
-# Use bat's normal preview with the Dracula theme.
-# Clear the custom preview command when reloading this file, too.
+# Use bat's normal preview; clear the custom preview command when reloading.
 $FZF_PREVIEW_COMMAND = ''
-$BAT_THEME = 'Dracula'
 
 # vim-plug configures filetypes itself; load the remaining Vim defaults after
 # it so that filetype detection is not needlessly rebuilt during startup.
@@ -205,10 +196,7 @@ if has('termguicolors')
   set termguicolors
 endif
 
-set background=dark
-if !empty(globpath(&runtimepath, 'colors/dracula.vim'))
-  colorscheme dracula
-endif
+silent! colorscheme rosepine
 
 # Keep recovery files out of project directories.
 final swap_dir = vim_dir .. '/swp'

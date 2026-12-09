@@ -14,6 +14,9 @@ if &term =~# 'kitty\|foot\|ghostty'
   &term = &term
 endif
 
+# Popup terminals for Lazygit here and Yazi in plugin/custom-yazi.vim.
+import autoload 'popupterm.vim'
+
 g:mapleader = ' '
 g:maplocalleader = ' '
 
@@ -71,7 +74,6 @@ if filereadable(plug_path)
   Plug 'junegunn/fzf.vim'
   Plug 'airblade/vim-gitgutter'
   Plug 'mbbill/undotree', { 'on': 'UndotreeToggle' }
-  Plug 'voldikss/vim-floaterm', { 'on': 'FloatermNew' }
 
   plug#end()
 
@@ -253,17 +255,32 @@ def RenameVisualSelection()
   feedkeys(":%s///gc\<Left>\<Left>\<Left>", 'in')
 enddef
 
-# Open Lazygit at the current buffer's project root in a popup terminal.
+# Detect files changed by checkouts, stashes, etc. (Vim asks before reloading
+# them, as 'autoread' is off) and refresh their GitGutter signs.
+def RefreshAfterLazygit()
+  checktime
+  if exists(':GitGutterAll') == 2
+    execute 'GitGutterAll'
+  endif
+enddef
+
+# Open Lazygit for the current buffer's repository in a popup terminal.
+# Lazygit finds the repository root from the buffer's directory itself.
 def OpenLazygit()
   if !executable('lazygit')
     Error('lazygit is not installed or not on $PATH')
     return
   endif
-  if exists(':FloatermNew') != 2
-    Error('vim-floaterm is unavailable')
-    return
+  final directory = expand('%:p:h')
+  # A failing Lazygit keeps its popup open (close with :q) to show the error.
+  if !popupterm.Open(['lazygit'], {
+      cwd: &buftype ==# '' && isdirectory(directory) ? directory : getcwd(),
+      keep_on_error: true,
+      width: 0.95,
+      on_exit: (_) => RefreshAfterLazygit(),
+    })
+    Error('Could not start lazygit')
   endif
-  execute 'FloatermNew --name=lazygit --cwd=<buffer-root> --width=0.8 --height=0.8 --autoclose=smart lazygit'
 enddef
 
 # Rename matches in this buffer with :substitute's built-in confirmation UI.
@@ -271,7 +288,9 @@ enddef
 nnoremap <leader>r *N:%s///gc<Left><Left><Left>
 xnoremap <leader>r <ScriptCmd>RenameVisualSelection()<CR>
 nnoremap <leader>gg <ScriptCmd>OpenLazygit()<CR>
-nnoremap <silent> <Esc><Esc> <Cmd>nohlsearch<CR>
+# Clean up the screen: clear search highlights, refresh diffs, and repaint
+# (what Neovim and vim-sensible put on <C-l>, which moves windows here).
+nnoremap <silent> <Esc><Esc> <Cmd>nohlsearch<Bar>diffupdate<Bar>redraw!<CR>
 nnoremap <silent> <F5> <Cmd>UndotreeToggle<CR>
 nnoremap <silent> <leader>ff <Cmd>Files<CR>
 nnoremap <silent> <leader>fg <Cmd>RG<CR>

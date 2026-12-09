@@ -13,6 +13,8 @@ endif
 
 g:loaded_simple_yazi = 1
 
+import autoload 'popupterm.vim'
+
 def Error(message: string)
   echohl ErrorMsg
   echomsg message
@@ -28,16 +30,8 @@ def InitialPath(argument: string): string
   return fnamemodify(path, ':p')
 enddef
 
-def OnExit(popup: number, buffer: number, origin: number, chooser: string,
-    replace: number)
-  # The job has ended; the popup may still be open, and it is not allowed to
-  # :edit from a popup window, so close it before touching any files.
-  if index(popup_list(), popup) >= 0
-    popup_close(popup)
-  endif
-  if bufexists(buffer)
-    execute 'silent! bwipeout!' buffer
-  endif
+# Runs after the Yazi popup has closed.
+def EditChosen(chooser: string, origin: number, replace: number)
   final files = filereadable(chooser) ? readfile(chooser) : []
   delete(chooser)
   if empty(files)
@@ -64,32 +58,11 @@ def Open(argument: string, replace = 0)
 
   final chooser = tempname()
   final origin = win_getid()
-  final width = max([20, float2nr(&columns * 0.8)])
-  final height = max([5, float2nr(&lines * 0.8)])
-  var popup = 0
-  var buffer = 0
-  # A List command runs without a shell, so no path character needs quoting.
-  buffer = term_start(
-    ['yazi', '--chooser-file', chooser, InitialPath(argument)], {
-      hidden: true,
-      term_cols: width,
-      term_rows: height,
-      term_kill: 'term',
-      exit_cb: (_, _) => OnExit(popup, buffer, origin, chooser, replace),
-    })
-  if buffer == 0
+  if !popupterm.Open(
+      ['yazi', '--chooser-file', chooser, InitialPath(argument)],
+      {on_exit: (_) => EditChosen(chooser, origin, replace)})
     Error('Could not start Yazi')
-    return
   endif
-  setbufvar(buffer, '&bufhidden', 'wipe')
-  setbufvar(buffer, '&buflisted', false)
-  popup = popup_create(buffer, {
-    minwidth: width,
-    minheight: height,
-    border: [],
-    borderchars: ['─', '│', '─', '│', '╭', '╮', '╯', '╰'],
-    highlight: 'Normal',
-  })
 enddef
 
 command! -nargs=? -complete=file Yazi Open(<q-args>)

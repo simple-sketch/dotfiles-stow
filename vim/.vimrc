@@ -9,8 +9,10 @@ set confirm
 # Vim enables Kitty's CSI-u key protocol in Kitty, Foot, and Ghostty. It makes
 # a physical Escape fail to match any <Esc> mapping (verified on 9.2.1031),
 # including <Esc><Esc> below and lexima's Insert-mode <Esc>, so use legacy keys.
+# Foot gets xterm's modifyOtherKeys level 2 instead: Escape stays a plain byte,
+# but Alt-j arrives as its own key, never confused with Escape followed by j.
 if &term =~# 'kitty\|foot\|ghostty'
-  set keyprotocol=kitty:none,foot:none,ghostty:none
+  set keyprotocol=kitty:none,foot:mok2,ghostty:none
   &term = &term
 endif
 
@@ -303,12 +305,34 @@ nnoremap <silent> <leader>fj <Cmd>Jumps<CR>
 nnoremap <silent> <leader>fc <Cmd>Changes<CR>
 nnoremap <silent> <leader>fC <Cmd>Commands<CR>
 
-# terminal like foot or kitty sends Alt as an Escape-prefixed key sequence (Alt-J = Esc, J).
-# Move the current line or visual selection while preserving the selection.
-nnoremap <Esc>j <Cmd>move .+1<CR>==
-nnoremap <Esc>k <Cmd>move .-2<CR>==
-xnoremap <Esc>j :move '>+1<CR>gv=gv
-xnoremap <Esc>k :move '<-2<CR>gv=gv
+# Alt-j/Alt-k move the current line or visual selection, keeping the selection.
+nnoremap <M-j> <Cmd>move .+1<CR>==
+nnoremap <M-k> <Cmd>move .-2<CR>==
+xnoremap <M-j> :move '>+1<CR>gv=gv
+xnoremap <M-k> :move '<-2<CR>gv=gv
+# Outside Foot (Kitty, Ghostty, tmux, ...) Alt arrives as an Escape prefix, so
+# map that too; there, Esc then j/k within 'timeoutlen' moves lines.
+# Only Foot is trusted with the mapping below: it answers Vim's modifyOtherKeys
+# query (t_RK), so Vim can tell Alt-d from a typed "ä". Elsewhere they can look
+# the same and "ä" would trigger the Alt-d mapping.
+if &term !~# 'foot' || &t_TI !~# '>4;2m'
+  nmap <Esc>j <M-j>
+  nmap <Esc>k <M-k>
+  xmap <Esc>j <M-j>
+  xmap <Esc>k <M-k>
+else
+  # With modifyOtherKeys, Vim turns other Alt keys into accented characters
+  # (Alt-b becomes "â") in Insert mode and for terminal jobs such as shells,
+  # fzf, Lazygit and Yazi. Send them as Escape + key, as terminals usually do.
+  for key in split('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
+      .. '0123456789.,;:/?-_=+*#''"()[]{}>~!@$%^&`', '\zs')
+      + ['lt', 'Bar', 'Bslash', 'Space', 'BS', 'CR', 'Tab']
+    final rhs = '<Esc>' .. (len(key) > 1 ? $'<{key}>' : key)
+    # imap, not inoremap, so lexima's Insert-mode <Esc> mapping still runs.
+    execute $'imap <M-{key}> {rhs}'
+    execute $'tnoremap <M-{key}> {rhs}'
+  endfor
+endif
 
 # Vim otherwise sends Ctrl-Alt-X to terminal jobs as U+0098, which fzf ignores.
 tnoremap <silent> <C-M-x> <Esc><C-x>

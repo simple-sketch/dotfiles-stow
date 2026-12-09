@@ -80,8 +80,8 @@ for_window [app_id="(?i)^dev[.]zed[.]Zed$"] move container to workspace number 2
 # Swayimg: workspace 4; app config disables overlay mode.
 for_window [app_id="^swayimg$"] move container to workspace number 4, workspace number 4
 
-# Celluloid: workspace 5; keep the screen awake while a video is visible.
-for_window [app_id="^io[.]github[.]celluloid_player[.]Celluloid$"] move container to workspace number 5, workspace number 5, inhibit_idle visible
+# mpv: workspace 5; keep the screen awake while a video is visible.
+for_window [app_id="^mpv$"] move container to workspace number 5, workspace number 5, inhibit_idle visible
 
 # Window switcher.
 set $window_switcher_overview noctalia msg window-switcher

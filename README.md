@@ -20,3 +20,6 @@ programming shortcuts, and a few Helix-inspired selection bindings:
 ```sh
 stow --target="$HOME" zed
 ```
+
+The [mpv package](mpv/README.md) sets up mpv with the uosc UI and thumbfast
+seekbar thumbnails; it needs the Void packages `mpv` and `uosc`.

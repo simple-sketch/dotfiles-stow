@@ -1,4 +1,7 @@
 {
+  "session": {
+    "trust_all_worktrees": true
+  },
   "git_panel": {
     "dock": "left"
   },
@@ -65,7 +68,7 @@
   "scroll_beyond_last_line": "off",
   "cursor_blink": false,
   "cursor_animation": {
-    "enabled": true,
+    "enabled": false,
   },
 
   // A heavier programming font with Nerd Font symbols.
@@ -86,7 +89,7 @@
   },
 
   // Requires the macOS Classic Theme extension (macos-classic).
-  "theme": "macOS Classic Dark",
+  "theme": "Tokyo Night Moon",
   "theme_overrides": {
     "macOS Classic Dark": {
       "vim.yank.background": "#FFD75F",

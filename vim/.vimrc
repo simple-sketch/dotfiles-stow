@@ -66,6 +66,8 @@ if filereadable(plug_path)
 
   Plug 'rose-pine/vim', { 'as': 'rose-pine' }
   Plug 'cohama/lexima.vim'
+  # <CR> accepts the completion item instead of inserting a newline.
+  g:lexima_accept_pum_with_enter = 1
   Plug 'tpope/vim-repeat'
   Plug 'tpope/vim-surround'
   Plug 'wellle/targets.vim'
@@ -140,7 +142,7 @@ cnoremap <expr> <Down> wildmenumode() ? "\<C-E>\<Down>" : "\<Down>"
 
 # Insert-mode autocompletion from this buffer, other windows, listed and
 # unloaded buffers (5 matches each). <Tab>/<S-Tab> pick, <C-y> accepts,
-# <C-e> dismisses; lexima's <CR> closes the menu and inserts a newline.
+# <C-e> dismisses; lexima's <CR> also accepts while the menu is visible.
 set autocomplete
 set complete=.^5,w^5,b^5,u^5
 set completeopt=menuone,noselect,fuzzy,popup

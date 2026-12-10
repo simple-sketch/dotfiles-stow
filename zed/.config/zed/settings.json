@@ -77,6 +77,8 @@
   "buffer_font_weight": 600,
   "buffer_line_height": { "custom": 1.35 },
   "ui_font_size": 15,
+  // Ctrl+mouse wheel zooms the font in editors, terminals and diff views.
+  "mouse_wheel_zoom": true,
   "terminal": {
     "font_family": "JetBrainsMono Nerd Font Mono",
     "blinking": "off",

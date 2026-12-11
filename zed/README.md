@@ -17,6 +17,11 @@ stow --simulate --verbose --target="$HOME" zed
 stow --target="$HOME" zed
 ```
 
+On first launch Zed installs the extensions listed under `auto_install_extensions`
+in `settings.json` (themes, icons, language support such as Java/JDTLS). Add an
+extension's registry ID there to keep it in the dotfiles; Zed downloads language
+servers itself when a matching file is opened.
+
 This links `settings.json`, `keymap.json`, and `tasks.json` into `~/.config/zed/`. Stow reports a
 conflict if an existing file would be replaced; move that file to a backup before
 retrying. Zed reloads these files automatically. To unlink the package:

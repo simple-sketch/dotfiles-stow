@@ -2,17 +2,21 @@ config_version = 14
 
 [bar.default]
 compositor_blur = false
+capsule = true
+capsule_fill = "surface_container"
+capsule_border = "outline_variant"
+capsule_border_width = 1.0
 center = [ "clock", "privacy", "control-center", "theme_mode", "power_profile" ]
 end = [
     "media",
     "tray",
     "notifications",
     "screenshot",
+    "volume",
+    "brightness",
     "keyboard_layout",
     "network",
     "bluetooth",
-    "volume",
-    "brightness",
     "battery",
     "session"
 ]
@@ -170,10 +174,16 @@ enabled = false
 show_label = true
 
 [widget.brightness]
-show_label = false
+show_label = true
 
 [widget.media]
 enabled = false
 
 [widget.volume]
-show_label = false
+show_label = true
+
+[widget.clock]
+capsule = false
+
+[widget.workspaces]
+capsule = false

@@ -117,6 +117,8 @@
     "bindings": {
       "alt-shift-j": "editor::DuplicateLineDown",
       "alt-shift-k": "editor::DuplicateLineUp",
+      // Keep Vim's default g / (project search) and also focus the outline panel.
+      "g /": ["action::Sequence", ["pane::DeploySearch", "outline_panel::ToggleFocus"]],
       // [c / ]c navigate hunks. RestoreFile is intentionally not bound here:
       // the editor does not prompt; use the Git panel for whole-file discard.
       "space g h r": "git::Restore"

@@ -30,6 +30,11 @@
     "dock": "left",
     "git_status_indicator": true,
   },
+  // Hide collaboration (channels/contacts/calls) UI; Zed has no switch to remove the service itself.
+  "collaboration_panel": {
+    "button": false,
+  },
+  "show_call_status_icon": false,
   "agent_servers": {
     "pi-acp": {
       "default_config_options": {
@@ -79,6 +84,8 @@
     },
   },
   "show_edit_predictions": false,
+  // Disable edit prediction entirely; also removes its status-bar button.
+  "edit_predictions": { "provider": "none", "button": false },
   "use_smartcase_search": true,
   "vertical_scroll_margin": 5,
   "scroll_beyond_last_line": "off",

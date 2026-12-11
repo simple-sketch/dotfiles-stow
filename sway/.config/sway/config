@@ -16,7 +16,7 @@ set $floating_height 70
 seat * xcursor_theme Bibata-Modern-Ice 24
 
 # Export session variables and initialize the keyring unlocked by PAM before Noctalia.
-exec "dbus-update-activation-environment DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_DESKTOP QT_QPA_PLATFORM; gnome-keyring-daemon --start --components=secrets; exec noctalia"
+exec "dbus-update-activation-environment DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_DESKTOP QT_QPA_PLATFORM TERMINAL; gnome-keyring-daemon --start --components=secrets; exec noctalia"
 
 # Start audio once; the helper stops it when Sway exits or its IPC disconnects.
 # Use exec, not exec_always, so config reloads leave audio alone.

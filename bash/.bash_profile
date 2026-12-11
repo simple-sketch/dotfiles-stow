@@ -33,6 +33,9 @@ export SUDO_EDITOR=vim # `sudo -e` / `sudoedit`
 export PAGER=less
 # Keep this command in sync with `set $browser` in the Sway config.
 export BROWSER=firefox
+# Default terminal for launchers that honour $TERMINAL (Noctalia, i3-sensible-terminal, etc.).
+# Keep in sync with `set $term` in the Sway config.
+export TERMINAL=foot
 
 # -R keeps colour escapes, -F skips the pager for output shorter than a
 # screen, -X stops less from wiping the screen when it exits.

@@ -4,10 +4,12 @@
     "csv": true,
     "dockerfile": true,
     "html": true,
-    "ruby": true,
     "java": true,
     "macos-classic": true,
     "material-icon-theme": true,
+    "melange": true,
+    "nord": true,
+    "ruby": true,
     "sql": true,
     "tokyo-night": true,
     "toml": true,
@@ -105,7 +107,7 @@
   },
 
   // Requires the macOS Classic Theme extension (macos-classic).
-  "theme": "Tokyo Night Moon",
+  "theme": "Nord Dark",
   "theme_overrides": {
     "macOS Classic Dark": {
       "vim.yank.background": "#FFD75F",

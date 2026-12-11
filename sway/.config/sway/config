@@ -218,6 +218,9 @@ bindsym --no-repeat --to-code $mod+backslash exec noctalia msg keyboard-layout-c
     # Cycle active workspaces.
     bindsym $mod+Tab workspace next
     bindsym $mod+Shift+Tab workspace prev
+    # Super+Right Alt jumps to the previous workspace; repeat to return.
+    # --to-code matches the physical key, which is AltGr in the LT layout.
+    bindsym --no-repeat --to-code $mod+Alt_R workspace back_and_forth
     # Use physical number-row keys from the first layout (US), including in LT.
     # Switch workspace.
     bindsym --to-code $mod+1 workspace number 1

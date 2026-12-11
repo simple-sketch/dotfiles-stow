@@ -119,12 +119,15 @@
   },
 
   // Requires the Melange extension (melange).
-  "theme": "Melange Dark",
+  "theme": "Ayu Mirage",
   "theme_overrides": {
     "macOS Classic Dark": {
       "vim.yank.background": "#FFD75F",
     },
     "Melange Dark": {
+      "vim.yank.background": "#FFD75F99",
+    },
+    "Ayu Mirage": {
       "vim.yank.background": "#FFD75F99",
     },
   },

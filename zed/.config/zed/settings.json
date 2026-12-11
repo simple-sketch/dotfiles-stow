@@ -61,6 +61,8 @@
     "use_system_clipboard": "on_yank",
     // Smart-case f/t/F/T, matching use_smartcase_search below.
     "use_smartcase_find": true,
+    // Keep the yank flash on screen a little longer (default 200 ms).
+    "highlight_on_yank_duration": 350,
   },
   "which_key": {
     "enabled": true,
@@ -116,11 +118,14 @@
     "vim.helix_jump_label.foreground": "#FFD75F",
   },
 
-  // Requires the macOS Classic Theme extension (macos-classic).
-  "theme": "Nord Dark",
+  // Requires the Melange extension (melange).
+  "theme": "Melange Dark",
   "theme_overrides": {
     "macOS Classic Dark": {
       "vim.yank.background": "#FFD75F",
+    },
+    "Melange Dark": {
+      "vim.yank.background": "#FFD75F99",
     },
   },
   "indent_guides": { "active_line_width": 2 },

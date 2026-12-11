@@ -69,10 +69,10 @@ for_window [app_id="^kitty-floating$"] floating enable, resize set width $floati
 set $file_manager luciole
 
 # Editor.
-set $text_editor neovide
+set $text_editor foot --app-id=nvim-editor nvim
 
-# Neovide: workspace 2.
-for_window [app_id="(?i)^neovide$"] move container to workspace number 2, workspace number 2
+# Neovim editor (foot): workspace 2.
+for_window [app_id="^nvim-editor$"] move container to workspace number 2, workspace number 2
 
 # Zed IDE: workspace 2.
 for_window [app_id="(?i)^dev[.]zed[.]Zed$"] move container to workspace number 2, workspace number 2

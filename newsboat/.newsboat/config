@@ -30,6 +30,13 @@ highlight articlelist " N[ !] " cyan default
 # Reading and external links.
 # Opening an article externally also marks it as read.
 bind-key o open-in-browser-and-mark-read articlelist
+
+# mpv (scripts in ~/.local/bin; browser is restored to xdg-open afterwards).
+# Feed list: v = this feed, V = its whole category (first tag); newest video first.
+# Article list / article: v = play this video and mark it read.
+bind v feedlist set browser "~/.local/bin/newsboat-mpv-feed %u" ; open-in-browser ; set browser "xdg-open %u" -- "Play feed in mpv (newest first)"
+bind V feedlist set browser "~/.local/bin/newsboat-mpv-feed --category %u" ; open-in-browser ; set browser "xdg-open %u" -- "Play category in mpv (newest first)"
+bind v articlelist,article set browser "~/.local/bin/newsboat-mpv %u" ; open-in-browser-and-mark-read ; set browser "xdg-open %u" -- "Play video in mpv"
 text-width 80
 browser "xdg-open %u"
 confirm-exit no

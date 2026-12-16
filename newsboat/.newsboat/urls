@@ -3,6 +3,7 @@ https://geohot.github.io/blog/feed.xml programming "~geohot"
 https://martinfowler.com/feed.atom programming "~Martin Fowler"
 https://blog.ploeh.dk/rss.xml programming "~Mark Seemann"
 https://simonwillison.net/atom/everything/ programming "~Simon Willison"
+https://use-the-index-luke.com/blog/feed programming databases "~Use The Index, Luke"
 https://lobste.rs/rss community "~Lobsters"
 
 # Arts, culture, and learning
@@ -14,3 +15,10 @@ https://www.youtube.com/feeds/videos.xml?channel_id=UCQ9jJr1rsF4ub3Zm9lJIKaA you
 https://www.youtube.com/feeds/videos.xml?channel_id=UC7mtmlqZNhVIkTnexdqMbRA youtube "~Blind Dweller"
 https://www.youtube.com/feeds/videos.xml?channel_id=UCj-_77Q1UK8qx2XJaYILagA youtube "~Inspiraggio"
 https://www.youtube.com/feeds/videos.xml?channel_id=UCVcOF5meBNPBMVRelAJKBEA youtube "~Secessio"
+
+# YouTube: programming fundamentals (databases, systems, architecture, system design)
+https://www.youtube.com/feeds/videos.xml?channel_id=UCHnBsf2rH-K7pn09rb3qvkA programming youtube databases "~CMU Database Group"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCbvDQKzAJ5GwCjTrv4FWkxg programming youtube systemdesign "~Jordan has no life"
+
+# YouTube: programming podcasts, craft, and opinionated takes
+https://www.youtube.com/feeds/videos.xml?channel_id=UCaTznQhurW5AaiYPbhEA-KA programming youtube commentary "~Molly Rocket (Casey Muratori)"

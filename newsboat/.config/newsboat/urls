@@ -1,0 +1,30 @@
+# ─────────────────────────────────────────────────────────────
+# Layout: each section = a HEADER (query feed = all articles of
+# that section) followed by its individual feeds (indented).
+# Order in this file = order on screen.
+# Add a feed: put it under the right header with the same tags.
+# ─────────────────────────────────────────────────────────────
+
+# ── BLOGS ──
+"query:■ BLOGS:tags # \"blog\""
+https://geohot.github.io/blog/feed.xml              blog "~    geohot"
+https://martinfowler.com/feed.atom                  blog "~    Martin Fowler"
+https://blog.ploeh.dk/rss.xml                       blog "~    Mark Seemann"
+https://simonwillison.net/atom/everything/          blog "~    Simon Willison"
+https://use-the-index-luke.com/blog/feed            blog "~    Use The Index, Luke"
+https://lobste.rs/rss                               blog "~    Lobsters"
+https://www.openculture.com/feed                    blog "~    Open Culture"
+
+# ── YOUTUBE · PROGRAMMING ──
+"query:■ YOUTUBE · PROGRAMMING:tags # \"yt-prog\""
+https://www.youtube.com/feeds/videos.xml?channel_id=UCHnBsf2rH-K7pn09rb3qvkA youtube yt-prog "~    CMU Database Group"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCbvDQKzAJ5GwCjTrv4FWkxg youtube yt-prog "~    Jordan has no life"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCaTznQhurW5AaiYPbhEA-KA youtube yt-prog "~    Molly Rocket"
+
+# ── YOUTUBE · ART ──
+"query:■ YOUTUBE · ART:tags # \"yt-art\""
+https://www.youtube.com/feeds/videos.xml?channel_id=UCEP5zb_eXvX2q2BlH8XkXNA youtube yt-art "~    Pete Beard"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCQ9jJr1rsF4ub3Zm9lJIKaA youtube yt-art "~    Shoot The Moon"
+https://www.youtube.com/feeds/videos.xml?channel_id=UC7mtmlqZNhVIkTnexdqMbRA youtube yt-art "~    Blind Dweller"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCj-_77Q1UK8qx2XJaYILagA youtube yt-art "~    Inspiraggio"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCVcOF5meBNPBMVRelAJKBEA youtube yt-art "~    Secessio"

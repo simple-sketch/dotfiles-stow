@@ -1,0 +1,23 @@
+#!/bin/sh
+# newsboat "browser": YouTube/video links -> mpv, everything else -> xdg-open
+# usage: newsboat-open [--audio|--mpv] URL
+mode=auto
+case "$1" in --audio|--mpv) mode=${1#--}; shift ;; esac
+url=$1
+
+play() {
+    command -v notify-send >/dev/null && notify-send -t 3000 "mpv" "Loading… $url"
+    setsid -f mpv --force-window=immediate "$@" "$url" >/dev/null 2>&1
+}
+
+case "$mode" in
+    audio) play --no-video --geometry=500x120 ;;  # audio only, small control window
+    mpv)   play ;;
+    auto)
+        case "$url" in
+            *youtube.com/watch*|*youtu.be/*|*youtube.com/shorts/*|*youtube.com/live/*|\
+            *vimeo.com/*|*twitch.tv/*|*.mp4|*.webm|*.mkv)
+                play ;;
+            *)  setsid -f xdg-open "$url" >/dev/null 2>&1 ;;
+        esac ;;
+esac

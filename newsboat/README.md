@@ -1,15 +1,20 @@
 # Newsboat
 
-This package links `config` and `urls`. Newsboat keeps its article cache in a real `~/.newsboat` directory.
+Minimal newsboat setup in XDG paths (`~/.config/newsboat`) with Vim keys.
+Links open through `newsboat-open`: YouTube and video links play in mpv,
+everything else goes to `xdg-open`.
 
-For a new installation, create the directory before Stow:
+| Key | Action |
+| --- | --- |
+| `o`, `l` | open (videos in mpv) |
+| `v` | play in mpv and mark read |
+| `a` | play audio only and mark read |
+
+## Install
 
 ```sh
-mkdir -p "$HOME/.newsboat"
-stow --simulate --verbose --no-folding --target="$HOME" newsboat
-stow --no-folding --target="$HOME" newsboat
+mkdir -p "$HOME/.local/share/newsboat"
+stow --target="$HOME" newsboat
 ```
 
-If `~/.newsboat` is a link to this repository, stop Newsboat before you change the link.
-Save the cache in a real directory outside this repository. Remove the old link, then use the commands above.
-Do not remove your cache until you verify the new directory and its files.
+Newsboat keeps its cache in `~/.local/share/newsboat`, outside this repository.

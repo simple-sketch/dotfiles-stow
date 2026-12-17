@@ -22,4 +22,4 @@ stow --target="$HOME" zed
 ```
 
 The [mpv package](mpv/README.md) sets up mpv with the uosc UI and thumbfast
-seekbar thumbnails; it needs the Void packages `mpv` and `uosc`.
+seekbar thumbnails; it needs the Void packages `mpv`, `uosc`, and `yt-dlp`.

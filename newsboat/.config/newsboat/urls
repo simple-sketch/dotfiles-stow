@@ -14,6 +14,8 @@ https://simonwillison.net/atom/everything/          blog "~    Simon Willison"
 https://use-the-index-luke.com/blog/feed            blog "~    Use The Index, Luke"
 https://lobste.rs/rss                               blog "~    Lobsters"
 https://www.openculture.com/feed                    blog "~    Open Culture"
+https://beej.us/blog/rss.xml                        blog "~    Beej"
+https://austinhenley.com/blog/feed.rss              blog "~    Austin Henley"
 
 # ── YOUTUBE · PROGRAMMING ──
 "query:■ YOUTUBE · PROGRAMMING:tags # \"yt-prog\""

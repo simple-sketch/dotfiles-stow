@@ -173,6 +173,7 @@ if command -v fzf >/dev/null; then
         # Keep machine-readable metadata separate from the displayed match.
         # The path is Base64-encoded so every valid Unix filename is safe,
         # including names containing colons, tabs, or newlines.
+        # shellcheck disable=SC2016 # expanded later, not here
         jq_filter='
             def escape_controls:
                 reduce (explode[]) as $codepoint ("";
@@ -235,6 +236,7 @@ if command -v fzf >/dev/null; then
               ]
             | @tsv + "\u0000"
         '
+        # shellcheck disable=SC2016 # expanded later, not here
         rg_command='if test -n {q}; then command rg --json --smart-case -- {q} | command jq -jrc "$RGF_JQ_FILTER"; fi'
 
         selection=$(

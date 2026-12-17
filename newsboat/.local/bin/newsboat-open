@@ -11,7 +11,8 @@ play() {
 }
 
 case "$mode" in
-    audio) play --no-video --geometry=500x120 ;;  # audio only, small control window
+    audio) play --no-video --ytdl-format=bestaudio/best --geometry=500x120 \
+              --wayland-app-id=mpv-audio ;;  # small control window, stays put
     mpv)   play ;;
     auto)
         case "$url" in

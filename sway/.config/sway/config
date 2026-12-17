@@ -41,8 +41,6 @@ focus_on_window_activation focus
 for_window [floating] resize set width $floating_width ppt height $floating_height ppt, move position center
 
 # Float selected Wayland apps; include geometry because criteria are not re-run.
-for_window [app_id="^flameshot$"] floating enable, resize set width $floating_width ppt height $floating_height ppt, move position center
-for_window [app_id="^com[.]gabm[.]satty$"] floating enable, resize set width $floating_width ppt height $floating_height ppt, move position center
 for_window [app_id="^dev[.]noctalia[.]Noctalia$"] floating enable, resize set width $floating_width ppt height $floating_height ppt, move position center
 for_window [app_id="^dev[.]noctalia[.]luciole$"] floating enable, resize set width $floating_width ppt height $floating_height ppt, move position center
 for_window [app_id="^io[.]github[.]kolunmi[.]Bazaar$"] floating enable, resize set width $floating_width ppt height $floating_height ppt, move position center
@@ -82,6 +80,8 @@ for_window [app_id="^swayimg$"] move container to workspace number 4, workspace 
 
 # mpv: workspace 5; keep the screen awake while a video is visible.
 for_window [app_id="^mpv$"] move container to workspace number 5, workspace number 5, inhibit_idle visible
+# mpv audio-only player from newsboat (newsboat-open --audio): small float, stays put.
+for_window [app_id="^mpv-audio$"] floating enable, resize set width 500 px height 120 px, move position center
 
 # Window switcher.
 set $window_switcher_overview noctalia msg window-switcher
@@ -315,7 +315,7 @@ bindsym --locked XF86AudioPrev exec noctalia msg media previous
 bindsym --locked XF86AudioNext exec noctalia msg media next
 bindsym --locked --no-repeat XF86AudioStop exec noctalia msg media stop
 
-# Screenshots through Noctalia; the configured region capture opens Satty.
+# Screenshots through Noctalia (region capture opens its annotator).
 bindsym --no-repeat Print exec noctalia msg screenshot-region
 bindsym --no-repeat Shift+Print exec noctalia msg screenshot-fullscreen
 

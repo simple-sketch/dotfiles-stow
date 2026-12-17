@@ -14,7 +14,5 @@
 # Downloaded Yazi plugins; restore with `ya pkg install`.
 /yazi/.config/yazi/plugins/
 
-# Keep Newsboat state outside this public repository.
-/newsboat/.newsboat/*
-!/newsboat/.newsboat/config
-!/newsboat/.newsboat/urls
+# Zed downloads themes into its (Stow-linked) config directory.
+/zed/.config/zed/themes/

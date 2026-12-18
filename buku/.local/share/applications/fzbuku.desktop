@@ -6,7 +6,7 @@ GenericName=Bookmark Manager
 Comment=Fuzzy-browse buku bookmarks by category in Foot
 TryExec=fzbuku
 Exec=foot --app-id=fzbuku --title=fzbuku fzbuku
-Icon=user-bookmarks
+Icon=fzbuku
 Terminal=false
 StartupNotify=false
 StartupWMClass=fzbuku

@@ -112,12 +112,12 @@ pick_bookmarks() {   # $1 = category, $2 = initial query
     FZBUKU_CAT=$1
     export FZBUKU_CAT
     bookmarks "$1" | fzf \
-        --ansi -m --reverse \
+        --height=100% --ansi -m --reverse \
         --delimiter='\t' --with-nth=3.. \
         --prompt="$1> " --query="$2" \
         --header='enter open · tab mark · ^y copy · ^e edit · ^d delete · ^p page/details · esc back' \
         --preview="'$self' _preview {1} {2}" \
-        --preview-window='down,50%,wrap' \
+        --preview-window='down,40%,wrap' \
         --bind="enter:execute-silent('$self' _open {+2})+clear-selection" \
         --bind="ctrl-y:execute-silent(printf '%s\n' {+2} | wl-copy)" \
         --bind="ctrl-e:execute(buku --nostdin -w {1})+reload('$self' _bookmarks)" \
@@ -133,7 +133,7 @@ fi
 
 while :; do
     cat=$(categories | fzf \
-        --ansi --reverse --no-sort \
+        --height=100% --ansi --reverse --no-sort \
         --delimiter='\t' --with-nth=2 \
         --prompt='category> ' \
         --header='enter choose · esc quit' \

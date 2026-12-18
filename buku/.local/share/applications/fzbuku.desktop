@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=fzbuku
+GenericName=Bookmark Manager
+Comment=Fuzzy-browse buku bookmarks by category in Foot
+TryExec=fzbuku
+Exec=foot --app-id=fzbuku --title=fzbuku fzbuku
+Icon=user-bookmarks
+Terminal=false
+StartupNotify=false
+StartupWMClass=fzbuku
+Categories=Network;Utility;
+Keywords=buku;bk;bookmarks;browser;url;

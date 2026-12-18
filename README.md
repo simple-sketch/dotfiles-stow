@@ -23,3 +23,8 @@ stow --target="$HOME" zed
 
 The [mpv package](mpv/README.md) sets up mpv with the uosc UI and thumbfast
 seekbar thumbnails; it needs the Void packages `mpv`, `uosc`, and `yt-dlp`.
+
+The [buku package](buku/README.md) adds `fzbuku`, an fzf bookmark browser, its
+launcher entry, and the buku bookmark database itself; it needs the Void
+packages `buku`, `fzf`, `jq`, and optionally `w3m`. Create
+`~/.local/share/buku` before stowing so only the database file is linked.

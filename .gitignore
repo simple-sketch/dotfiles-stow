@@ -16,3 +16,8 @@
 
 # Zed downloads themes into its (Stow-linked) config directory.
 /zed/.config/zed/themes/
+
+# SQLite temporary files next to the (Stow-linked) buku database.
+/buku/.local/share/buku/*.db-journal
+/buku/.local/share/buku/*.db-wal
+/buku/.local/share/buku/*.db-shm

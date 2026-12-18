@@ -1,0 +1,144 @@
+#!/usr/bin/env sh
+# fzbuku - fuzzy buku bookmark browser: pick a category, then bookmarks
+# (adapted from DanielFGray/fzf-scripts)
+#
+#   fzbuku          start at the category list
+#   fzbuku QUERY    skip categories, search all bookmarks for QUERY
+#
+# Categories are tags of the form  cat:NAME  (e.g. cat:dev, cat:video).
+#   buku -u ID --tag + cat:dev      set category
+#   buku -u ID --tag - cat:dev      remove it
+#
+# Category list:   Enter choose · Esc quit
+# Bookmark list:   Enter   open selection(s): videos -> mpv, else firefox
+#                          (list stays open)
+#                  Tab     mark multiple
+#                  Ctrl-y  copy URL(s)
+#                  Ctrl-e  edit in $EDITOR
+#                  Ctrl-d  delete (asks first)
+#                  Ctrl-p  preview: bookmark details <-> web page (w3m)
+#                  Ctrl-/  hide/show preview
+#                  Esc     back to categories
+
+self=$(command -v -- "$0" 2>/dev/null || printf '%s' "$0")
+BROWSER_CMD=${FZBUKU_BROWSER:-firefox}
+
+is_video() {
+    case $1 in
+        *youtube.com/*|*youtu.be/*|*vimeo.com/*|*twitch.tv/*|*odysee.com/*|\
+        *dailymotion.com/*|*.mp4|*.webm|*.mkv) return 0 ;;
+    esac
+    return 1
+}
+
+# all bookmarks as JSON objects with a .cat field ("" = uncategorized)
+JQ_PREP='def cat: (.tags | split(",") | map(select(startswith("cat:"))) | .[0] // "") | ltrimstr("cat:");
+         [ .[] | . + { cat: cat,
+                       tags: (.tags | split(",") | map(select(. != "" and (startswith("cat:") | not))) | join(",")),
+                       title: (if (.title // "") == "" then .uri else .title end) } ]'
+
+json() { buku --nostdin -p -j 2>/dev/null; }
+
+# Category list:  name <TAB> count
+categories() {
+    json | jq -r "$JQ_PREP"' |
+      ( "all\t\(length)" ),
+      ( map(select(.cat != "")) | group_by(.cat)[] | "\(.[0].cat)\t\(length)" ),
+      ( map(select(.cat == "")) | select(length > 0) | "uncategorized\t\(length)" )' |
+    awk -F'\t' '{ printf "%s\t\033[1m%-20s\033[0m \033[90m%4d\033[0m\n", $1, $1, $2 }'
+}
+
+# Bookmark list for category $1:  id <TAB> url <TAB> title <TAB> tags
+bookmarks() {
+    json | jq -r --arg c "$1" "$JQ_PREP"' |
+      def pad($n): if length >= $n then .[0:$n-1] + "…" else . + " " * ($n - length) end;
+      map(select($c == "all" or (.cat == (if $c == "uncategorized" then "" else $c end))))
+      | sort_by(-.index)[]
+      | "\(.index)\t\(.uri)\t"
+        + (if $c == "all" then "\u001b[36m\((if .cat == "" then "-" else .cat end) | pad(12))\u001b[0m " else "" end)
+        + "\(.title | pad(60))\t"
+        + (if .tags == "" then "" else "\u001b[90m#\(.tags | gsub(","; " #"))\u001b[0m" end)'
+}
+
+case $1 in
+    _bookmarks) bookmarks "$FZBUKU_CAT"; exit ;;
+    _catpreview)
+        bookmarks "$2" | cut -f3 | sed 's/\x1b\[[0-9;]*m//g; s/ *$//'
+        exit ;;
+    _open)
+        shift
+        for u in "$@"; do
+            if is_video "$u"; then
+                # window appears at once; yt-dlp keeps resolving the stream behind it
+                setsid -f mpv --force-window=immediate -- "$u" >/dev/null 2>&1
+            else
+                setsid -f "$BROWSER_CMD" "$u" >/dev/null 2>&1
+            fi
+        done
+        exit ;;
+    _preview)
+        if [ -e "$FZBUKU_STATE" ]; then
+            if command -v w3m >/dev/null 2>&1; then
+                w3m -dump -cols "${FZF_PREVIEW_COLUMNS:-80}" "$3" 2>/dev/null
+            else
+                echo "w3m is not installed: sudo xbps-install w3m"
+            fi
+        else
+            buku --nostdin -p "$2" 2>/dev/null
+        fi
+        exit ;;
+    _toggle)
+        if [ -e "$FZBUKU_STATE" ]; then rm -f "$FZBUKU_STATE"; else : >"$FZBUKU_STATE"; fi
+        exit ;;
+    _delete)
+        shift
+        for id in "$@"; do buku --nostdin --nc -p "$id"; done
+        printf 'Delete %s bookmark(s)? [y/N] ' "$#"
+        read -r ans </dev/tty
+        case $ans in
+            [yY]*) # delete highest index first so remaining indices don't shift
+                   printf '%s\n' "$@" | sort -rn | while read -r id; do
+                       buku --nostdin --tacit -d "$id" >/dev/null
+                   done ;;
+        esac
+        exit ;;
+esac
+
+FZBUKU_STATE=${XDG_RUNTIME_DIR:-/tmp}/fzbuku.$$
+export FZBUKU_STATE
+trap 'rm -f "$FZBUKU_STATE"' EXIT INT TERM
+
+pick_bookmarks() {   # $1 = category, $2 = initial query
+    FZBUKU_CAT=$1
+    export FZBUKU_CAT
+    bookmarks "$1" | fzf \
+        --ansi -m --reverse \
+        --delimiter='\t' --with-nth=3.. \
+        --prompt="$1> " --query="$2" \
+        --header='enter open · tab mark · ^y copy · ^e edit · ^d delete · ^p page/details · esc back' \
+        --preview="'$self' _preview {1} {2}" \
+        --preview-window='down,50%,wrap' \
+        --bind="enter:execute-silent('$self' _open {+2})+clear-selection" \
+        --bind="ctrl-y:execute-silent(printf '%s\n' {+2} | wl-copy)" \
+        --bind="ctrl-e:execute(buku --nostdin -w {1})+reload('$self' _bookmarks)" \
+        --bind="ctrl-d:execute('$self' _delete {+1})+reload('$self' _bookmarks)" \
+        --bind="ctrl-p:execute-silent('$self' _toggle)+refresh-preview" \
+        --bind='ctrl-/:toggle-preview' \
+        >/dev/null
+}
+
+if [ -n "$*" ]; then
+    pick_bookmarks all "$*"
+fi
+
+while :; do
+    cat=$(categories | fzf \
+        --ansi --reverse --no-sort \
+        --delimiter='\t' --with-nth=2 \
+        --prompt='category> ' \
+        --header='enter choose · esc quit' \
+        --preview="'$self' _catpreview {1}" \
+        --preview-window='right,60%' | cut -f1) || exit 0
+    [ -n "$cat" ] || exit 0
+    pick_bookmarks "$cat" ""
+done

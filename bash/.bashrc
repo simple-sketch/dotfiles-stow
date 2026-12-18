@@ -162,15 +162,19 @@ mkcd() {
 # --- fzf -------------------------------------------------------------------
 if command -v fzf >/dev/null; then
     export FZF_DEFAULT_OPTS="
-        --height=45% --layout=reverse --border=rounded --info=inline
+        --height=45% --layout=reverse --style=full --info=inline
+        --highlight-line --cycle
         --bind=ctrl-/:toggle-preview,ctrl-u:preview-page-up,ctrl-d:preview-page-down"
 
     # Live project-text search: rerun ripgrep on every query change, preview
     # the selected match, then open it at the matching line in $VISUAL/$EDITOR.
+    # Ctrl-T switches between ripgrep mode and fuzzy-filtering the current
+    # results (each mode keeps its own query). Tab marks several matches;
+    # Vim/Neovim then get them as a quickfix list, other editors the files.
     rgf() {
-        local dependency query="$*" selection encoded file rest line editor
-        local decode_status rg_command jq_filter
-        local -a editor_command
+        local dependency query="$*" selection encoded file rest line column
+        local decode_status rg_command jq_filter editor state toggle qf status
+        local -a editor_command selections files lines columns
 
         for dependency in rg jq fzf bat base64 xargs; do
             if ! command -v -- "$dependency" >/dev/null; then
@@ -249,37 +253,61 @@ if command -v fzf >/dev/null; then
         # shellcheck disable=SC2016 # expanded later, not here
         rg_command='if test -n {q}; then command rg --json --smart-case -- {q} | command jq -jrc "$RGF_JQ_FILTER"; fi'
 
+        # Each mode stashes its query here while the other mode is active.
+        state=$(command mktemp -d -t rgf.XXXXXX) || return
+        # \{q} stays a placeholder until fzf runs the emitted action.
+        # shellcheck disable=SC2016 # expanded by fzf's shell, not here
+        toggle='if [[ $FZF_PROMPT == "RG> " ]]; then
+                echo "unbind(change)+change-prompt(FZF> )+enable-search+transform-query:printf %s \{q} > '"$state"'/rg; cat '"$state"'/fzf 2>/dev/null"
+            else
+                echo "rebind(change)+change-prompt(RG> )+disable-search+transform-query:printf %s \{q} > '"$state"'/fzf; cat '"$state"'/rg 2>/dev/null"
+            fi'
+
         selection=$(
             RGF_JQ_FILTER=$jq_filter command fzf --ansi --disabled --read0 \
-                --query="$query" --prompt='RG> ' --delimiter=$'\t' \
+                --multi --query="$query" --prompt='RG> ' --delimiter=$'\t' \
                 --with-nth=4 --nth=4 \
+                --footer='ctrl-t rg/fzf mode · tab mark · ctrl-/ preview' \
                 --preview='printf %s {1} | base64 --decode | xargs -0 -r bat --color=always --style=numbers --highlight-line {2} --' \
                 --preview-window='right,60%,border-left,+{2}/2' \
                 --bind="start:reload:$rg_command || true" \
-                --bind="change:reload:$rg_command || true"
-        ) || return
+                --bind="change:reload:$rg_command || true" \
+                --bind="ctrl-t:transform:$toggle"
+        )
+        status=$?
+        command rm -rf -- "$state"
+        [ "$status" -eq 0 ] || return "$status"
 
-        encoded=${selection%%$'\t'*}
-        rest=${selection#*$'\t'}
-        line=${rest%%$'\t'*}
+        # Displayed fields escape control characters and the path is Base64,
+        # so every selected row is exactly one line.
+        mapfile -t selections <<<"$selection"
+        for selection in "${selections[@]}"; do
+            encoded=${selection%%$'\t'*}
+            rest=${selection#*$'\t'}
+            line=${rest%%$'\t'*}
+            rest=${rest#*$'\t'}
+            column=${rest%%$'\t'*}
 
-        if [[ -z $encoded || ! $line =~ ^[0-9]+$ ]]; then
-            printf 'rgf: invalid selection metadata\n' >&2
-            return 1
-        fi
+            if [[ -z $encoded || ! $line =~ ^[0-9]+$ || ! $column =~ ^[0-9]+$ ]]; then
+                printf 'rgf: invalid selection metadata\n' >&2
+                return 1
+            fi
 
-        # The sentinel preserves any trailing newlines in the decoded path;
-        # command substitution would otherwise remove them.
-        file=$(
-            printf '%s' "$encoded" | command base64 --decode
-            decode_status=${PIPESTATUS[1]}
-            printf '\034'
-            exit "$decode_status"
-        ) || {
-            printf 'rgf: could not decode selected path\n' >&2
-            return 1
-        }
-        file=${file%$'\034'}
+            # The sentinel preserves any trailing newlines in the decoded path;
+            # command substitution would otherwise remove them.
+            file=$(
+                printf '%s' "$encoded" | command base64 --decode
+                decode_status=${PIPESTATUS[1]}
+                printf '\034'
+                exit "$decode_status"
+            ) || {
+                printf 'rgf: could not decode selected path\n' >&2
+                return 1
+            }
+            files+=("${file%$'\034'}")
+            lines+=("$line")
+            columns+=("$column")
+        done
 
         editor=${VISUAL:-${EDITOR:-vim}}
         if command -v -- "$editor" >/dev/null 2>&1; then
@@ -294,7 +322,26 @@ if command -v fzf >/dev/null; then
             return 127
         fi
 
-        command "${editor_command[@]}" "+$line" -- "$file"
+        if [ "${#files[@]}" -eq 1 ]; then
+            command "${editor_command[@]}" "+${lines[0]}" -- "${files[0]}"
+            return
+        fi
+
+        case ${editor_command[0]##*/} in
+            vi | vim | nvim)
+                # Default 'errorformat' reads file:line:column:message.
+                qf=$(command mktemp -t rgf-qf.XXXXXX) || return
+                for i in "${!files[@]}"; do
+                    printf '%s:%s:%s: match\n' \
+                        "${files[i]}" "${lines[i]}" "${columns[i]}"
+                done >"$qf"
+                command "${editor_command[@]}" -q "$qf"
+                status=$?
+                command rm -f -- "$qf"
+                return "$status"
+                ;;
+            *) command "${editor_command[@]}" -- "${files[@]}" ;;
+        esac
     }
 
     # Ctrl-F is the terminal counterpart of Vim's <leader>fg.
@@ -302,16 +349,69 @@ if command -v fzf >/dev/null; then
     bind -m vi-command -x '"\C-f": rgf'
     bind -m vi-insert -x '"\C-f": rgf'
 
+    # One preview for any path: tree for directories, bat for files.
+    __fzf_path_preview='if [ -d {} ]; then eza --tree --level=2 --icons=auto --color=always -- {}; else bat -n --color=always --line-range :300 -- {}; fi 2>/dev/null'
+
     if command -v fd >/dev/null; then
         export FZF_DEFAULT_COMMAND='fd --type=f --hidden --follow --exclude=.git'
-        export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+        # Ctrl-T lists files and directories; Alt-D/Alt-F narrow to one kind.
+        export FZF_CTRL_T_COMMAND='fd --hidden --follow --exclude=.git'
         export FZF_ALT_C_COMMAND='fd --type=d --hidden --follow --exclude=.git'
-    fi
+        export FZF_CTRL_T_OPTS="--preview '$__fzf_path_preview'
+            --bind 'alt-d:change-prompt(Dirs> )+reload(fd --type=d --hidden --follow --exclude=.git)'
+            --bind 'alt-f:change-prompt(Files> )+reload(fd --type=f --hidden --follow --exclude=.git)'
+            --footer 'alt-d dirs · alt-f files · ctrl-/ preview'"
 
-    command -v bat >/dev/null &&
-        export FZF_CTRL_T_OPTS="--preview 'bat -n --color=always --line-range :300 -- {}'"
+        # ** completion: use fd so .gitignore is respected, like Ctrl-T.
+        _fzf_compgen_path() { fd --hidden --follow --exclude=.git . "$1"; }
+        _fzf_compgen_dir() { fd --type=d --hidden --follow --exclude=.git . "$1"; }
+    else
+        export FZF_CTRL_T_OPTS="--preview '$__fzf_path_preview'"
+    fi
     command -v eza >/dev/null &&
         export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --icons=auto --color=always -- {}'"
+
+    # Per-command previews for ** completion. kill/ssh keep fzf's own.
+    _fzf_comprun() {
+        local command=$1
+        shift
+        case $command in
+            cd) fzf --preview 'eza --tree --level=2 --icons=auto --color=always -- {}' "$@" ;;
+            export | unset) fzf --preview "eval 'echo \${}'" "$@" ;;
+            kill | ssh | telnet) fzf "$@" ;;
+            *) fzf --preview "$__fzf_path_preview" "$@" ;;
+        esac
+    }
+
+    # --- Void pickers (Tab marks several) ---
+    # The `sudo ` alias does not reach xargs; it runs the real sudo binary.
+    # shellcheck disable=SC2016,SC2032,SC2033
+    {
+        :
+    }
+    # xi: install from the repos. [*] marks packages already installed.
+    xi() {
+        command xbps-query -Rs '' |
+            fzf --multi --prompt='install> ' --query="$*" \
+                --preview='xbps-query -R "$(xbps-uhelper getpkgname {2})"' |
+            awk '{print $2}' | xargs -r xbps-uhelper getpkgname |
+            xargs -ro sudo xbps-install -S
+    }
+    # xrm: remove manually installed packages (not dependencies) + orphans.
+    xrm() {
+        command xbps-query -m | xargs -r xbps-uhelper getpkgname |
+            fzf --multi --prompt='remove> ' --query="$*" \
+                --preview='xbps-query {}; echo; echo "required by:"; xbps-query -X {}' |
+            xargs -ro sudo xbps-remove -R
+    }
+    # svp [action]: pick runit services, then sv ACTION (default: restart).
+    svp() {
+        local action=${1:-restart}
+        command ls /var/service |
+            fzf --multi --prompt="sv $action> " \
+                --preview='sudo -n sv status {} 2>/dev/null || echo "(sudo needed for status; run sudo -v)"' |
+            xargs -ro sudo sv "$action"
+    }
 
     # fzf's Shift-Delete rewrites HISTFILE from this shell's history, losing
     # commands saved by other terminals. Override it even without wl-copy.

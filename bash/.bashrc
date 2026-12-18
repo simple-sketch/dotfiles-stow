@@ -40,6 +40,10 @@ shopt -s cdspell dirspell        # fix minor typos in directory names
 shopt -s no_empty_cmd_completion # don't scan $PATH on a bare Tab
 shopt -s checkjobs               # warn before exiting with running jobs
 
+# Turn off XON/XOFF flow control: Ctrl-S no longer freezes the terminal and
+# becomes readline's forward history search (the partner of Ctrl-R).
+[ -t 0 ] && stty -ixon 2>/dev/null
+
 # --- Colours ---------------------------------------------------------------
 if [ -x /usr/bin/dircolors ]; then
     eval "$(dircolors -b "$HOME/.dircolors" 2>/dev/null || dircolors -b)"
@@ -78,12 +82,18 @@ alias ln='ln -i'
 alias chown='chown --preserve-root'
 alias chmod='chmod --preserve-root'
 
+# The trailing space makes bash expand an alias in the next word, so
+# `sudo ll` and `sudo rm` get the aliases above.
+alias sudo='sudo '
+# Edit root-owned files as yourself: sudoedit copies the file, runs
+# $SUDO_EDITOR with your vimrc and no root privileges, then writes it back.
+alias se='sudoedit'
+
 # --- Void package management -----------------------------------------------
-alias xu='sudo xbps-install -Suv'    # full system update
-alias xr='sudo xbps-remove -R'       # remove + now-orphaned deps
-alias xl='xbps-query -l'             # list installed
-alias xf='xbps-query -Rf'            # files in a package
-alias xo='xbps-query -o'             # which package owns a file
+alias xu='sudo xbps-install -Suv' # full system update
+alias xr='sudo xbps-remove -R'    # remove + now-orphaned deps
+# For queries use xtools instead: xq (info), xls (files of a package),
+# xlocate (which package, installed or not, has a file; `xlocate -S` first).
 alias xclean='sudo xbps-remove -Ooy' # drop orphans and cached packages
 
 # --- Sway / Wayland --------------------------------------------------------
@@ -320,9 +330,10 @@ if command -v fzf >/dev/null; then
     # shellcheck disable=SC2090
     export FZF_CTRL_R_OPTS
 
-    # Ctrl-T file, Ctrl-R history, Alt-C cd
-    [ -r /usr/share/fzf/key-bindings.bash ] && . /usr/share/fzf/key-bindings.bash
-    [ -r /usr/share/fzf/completion.bash ] && . /usr/share/fzf/completion.bash
+    # Ctrl-T file, Ctrl-R history, Alt-C cd, ** completion. `fzf --bash`
+    # (fzf >= 0.48) always matches the installed binary, unlike sourcing the
+    # packaged scripts by path.
+    eval "$(fzf --bash)"
 fi
 
 # --- Prompt ----------------------------------------------------------------

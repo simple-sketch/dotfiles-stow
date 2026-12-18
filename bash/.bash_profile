@@ -46,13 +46,15 @@ export LESSHISTFILE="$XDG_STATE_HOME/less_history"
 # These are exported for every login shell, not just the tty1 branch below,
 # so a session started some other way (a display manager, `sway` run by hand)
 # gets the same environment.
-export MOZ_ENABLE_WAYLAND=1          # Firefox/Waterfox native Wayland
-export GDK_BACKEND=wayland,x11       # GTK, with XWayland fallback
+#
+# Not set on purpose: MOZ_ENABLE_WAYLAND (Firefox >= 121 is native Wayland by
+# default), ELECTRON_OZONE_PLATFORM_HINT (Electron >= 38 defaults to auto) and
+# GDK_BACKEND (GTK already prefers Wayland; forcing it globally breaks the odd
+# X11-only GTK program).
 export QT_QPA_PLATFORM='wayland;xcb' # Qt, with XWayland fallback
 export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
-export _JAVA_AWT_WM_NONREPARENTING=1     # fixes blank JetBrains/Java windows
-export ELECTRON_OZONE_PLATFORM_HINT=auto # VS Code, Discord et al. go native
-export XCURSOR_THEME=Bibata-Modern-Ice   # System cursor theme
+export _JAVA_AWT_WM_NONREPARENTING=1   # fixes blank JetBrains/Java windows
+export XCURSOR_THEME=Bibata-Modern-Ice # System cursor theme
 export XCURSOR_SIZE=24
 
 # --- Interactive setup -----------------------------------------------------

@@ -12,6 +12,14 @@ $include /etc/inputrc
 "\e[1;5C": forward-word
 "\e[1;5D": backward-word
 
+# Ctrl-Backspace / Ctrl-Delete delete a word (foot and kitty send ^H and
+# CSI 3;5~ for them; plain Backspace sends ^? and is unaffected).
+"\C-h": backward-kill-word
+"\e[3;5~": kill-word
+
+# Shift-Tab steps backwards through completion candidates.
+"\e[Z": menu-complete-backward
+
 # Completion
 set completion-ignore-case on
 set completion-map-case on          # treat - and _ as equivalent
@@ -24,6 +32,7 @@ set colored-stats on                # colour completions like ls does
 set colored-completion-prefix on
 set menu-complete-display-prefix on
 set visible-stats on                # append / * @ to completion types
+set skip-completed-text on          # completing mid-word doesn't duplicate the rest
 
 # Don't beep or flash on an ambiguous completion.
 set bell-style none

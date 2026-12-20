@@ -9,6 +9,7 @@ bookmarks.
 | --- | --- |
 | `.local/bin/fzbuku` | fzf browser: categories, then bookmarks |
 | `.local/share/applications/fzbuku.desktop` | launcher entry, opens fzbuku in Foot |
+| `.local/share/icons/hicolor/scalable/apps/fzbuku.svg` | launcher icon |
 | `.local/share/buku/bookmarks.db` | the buku database (SQLite, committed as binary) |
 
 ## Usage

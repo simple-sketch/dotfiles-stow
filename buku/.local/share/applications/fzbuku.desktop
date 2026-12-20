@@ -1,5 +1,5 @@
 [Desktop Entry]
-Version=1.0
+Version=1.5
 Type=Application
 Name=fzbuku
 GenericName=Bookmark Manager
@@ -10,5 +10,5 @@ Icon=fzbuku
 Terminal=false
 StartupNotify=false
 StartupWMClass=fzbuku
-Categories=Network;Utility;
+Categories=Network;
 Keywords=buku;bk;bookmarks;browser;url;

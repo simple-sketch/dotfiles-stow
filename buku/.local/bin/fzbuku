@@ -24,7 +24,12 @@ self=$(command -v -- "$0" 2>/dev/null || printf '%s' "$0")
 BROWSER_CMD=${FZBUKU_BROWSER:-firefox}
 
 is_video() {
-    case $1 in
+    # lowercase and drop ?query / #fragment so "x.MP4?t=1" still matches
+    # (_v, not u: sh has no locals and _open loops over $u)
+    _v=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
+    _v=${_v%%#*}
+    _v=${_v%%\?*}
+    case $_v in
         *youtube.com/*|*youtu.be/*|*vimeo.com/*|*twitch.tv/*|*odysee.com/*|\
         *dailymotion.com/*|*.mp4|*.webm|*.mkv) return 0 ;;
     esac
@@ -63,7 +68,8 @@ bookmarks() {
 case $1 in
     _bookmarks) bookmarks "$FZBUKU_CAT"; exit ;;
     _catpreview)
-        bookmarks "$2" | cut -f3 | sed 's/\x1b\[[0-9;]*m//g; s/ *$//'
+        esc=$(printf '\033')
+        bookmarks "$2" | cut -f3 | sed "s/${esc}\[[0-9;]*m//g; s/ *\$//"
         exit ;;
     _open)
         shift
@@ -104,9 +110,19 @@ case $1 in
         exit ;;
 esac
 
-FZBUKU_STATE=${XDG_RUNTIME_DIR:-/tmp}/fzbuku.$$
+for c in buku jq fzf; do
+    command -v "$c" >/dev/null 2>&1 || { echo "fzbuku: $c is not installed" >&2; exit 1; }
+done
+
+# Preview mode flag: file exists = web page, absent = bookmark details.
+# It lives in a private mktemp -d directory (no symlink tricks in a shared /tmp).
+FZBUKU_TMP=$(mktemp -d "${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/fzbuku.XXXXXX") || exit 1
+FZBUKU_STATE=$FZBUKU_TMP/web
 export FZBUKU_STATE
-trap 'rm -f "$FZBUKU_STATE"' EXIT INT TERM
+# EXIT cleans up; INT/TERM must exit explicitly, or sh resumes after the trap.
+trap 'rm -rf "$FZBUKU_TMP"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 pick_bookmarks() {   # $1 = category, $2 = initial query
     FZBUKU_CAT=$1
@@ -119,7 +135,7 @@ pick_bookmarks() {   # $1 = category, $2 = initial query
         --preview="'$self' _preview {1} {2}" \
         --preview-window='down,40%,wrap' \
         --bind="enter:execute-silent('$self' _open {+2})+clear-selection" \
-        --bind="ctrl-y:execute-silent(printf '%s\n' {+2} | wl-copy)" \
+        --bind="ctrl-y:execute-silent(printf '%s\n' {+2} | wl-copy -n)" \
         --bind="ctrl-e:execute(buku --nostdin -w {1})+reload('$self' _bookmarks)" \
         --bind="ctrl-d:execute('$self' _delete {+1})+reload('$self' _bookmarks)" \
         --bind="ctrl-p:execute-silent('$self' _toggle)+refresh-preview" \

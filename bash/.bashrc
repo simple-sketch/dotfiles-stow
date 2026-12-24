@@ -383,36 +383,6 @@ if command -v fzf >/dev/null; then
         esac
     }
 
-    # --- Void pickers (Tab marks several) ---
-    # The `sudo ` alias does not reach xargs; it runs the real sudo binary.
-    # shellcheck disable=SC2016,SC2032,SC2033
-    {
-        :
-    }
-    # xi: install from the repos. [*] marks packages already installed.
-    xi() {
-        command xbps-query -Rs '' |
-            fzf --multi --prompt='install> ' --query="$*" \
-                --preview='xbps-query -R "$(xbps-uhelper getpkgname {2})"' |
-            awk '{print $2}' | xargs -r xbps-uhelper getpkgname |
-            xargs -ro sudo xbps-install -S
-    }
-    # xrm: remove manually installed packages (not dependencies) + orphans.
-    xrm() {
-        command xbps-query -m | xargs -r xbps-uhelper getpkgname |
-            fzf --multi --prompt='remove> ' --query="$*" \
-                --preview='xbps-query {}; echo; echo "required by:"; xbps-query -X {}' |
-            xargs -ro sudo xbps-remove -R
-    }
-    # svp [action]: pick runit services, then sv ACTION (default: restart).
-    svp() {
-        local action=${1:-restart}
-        command ls /var/service |
-            fzf --multi --prompt="sv $action> " \
-                --preview='sudo -n sv status {} 2>/dev/null || echo "(sudo needed for status; run sudo -v)"' |
-            xargs -ro sudo sv "$action"
-    }
-
     # fzf's Shift-Delete rewrites HISTFILE from this shell's history, losing
     # commands saved by other terminals. Override it even without wl-copy.
     # Reset first so exported bindings never accumulate in nested shells.

@@ -9,20 +9,24 @@
 #   buku -u ID --tag + cat:dev      set category
 #   buku -u ID --tag - cat:dev      remove it
 #
-# Category list:   Enter choose · Esc quit
-# Bookmark list:   Enter   open selection(s): videos -> mpv, else firefox
-#                          (list stays open)
+# Category list:   Enter/→ choose · Esc quit
+# Bookmark list:   Enter   open selection(s): firefox, incl. YouTube; other
+#                          video sites/files -> mpv (list stays open)
+#                  Ctrl-v  open selection(s) in mpv
+#                  YouTube channels open on their Videos tab
 #                  Tab     mark multiple
 #                  Ctrl-y  copy URL(s)
 #                  Ctrl-e  edit in $EDITOR
 #                  Ctrl-d  delete (asks first)
 #                  Ctrl-p  preview: bookmark details <-> web page (w3m)
 #                  Ctrl-/  hide/show preview
-#                  Esc     back to categories
+#                  Esc/←   back to categories (← only if nothing is marked)
+# While the search box has text, ←/→ move the text cursor instead.
 
 self=$(command -v -- "$0" 2>/dev/null || printf '%s' "$0")
 BROWSER_CMD=${FZBUKU_BROWSER:-firefox}
 
+# opened in mpv by Enter; YouTube is left out on purpose (browser; Ctrl-v for mpv)
 is_video() {
     # lowercase and drop ?query / #fragment so "x.MP4?t=1" still matches
     # (_v, not u: sh has no locals and _open loops over $u)
@@ -30,7 +34,7 @@ is_video() {
     _v=${_v%%#*}
     _v=${_v%%\?*}
     case $_v in
-        *youtube.com/*|*youtu.be/*|*vimeo.com/*|*twitch.tv/*|*odysee.com/*|\
+        *vimeo.com/*|*twitch.tv/*|*odysee.com/*|\
         *dailymotion.com/*|*.mp4|*.webm|*.mkv) return 0 ;;
     esac
     return 1
@@ -65,6 +69,28 @@ bookmarks() {
         + (if .tags == "" then "" else "\u001b[90m#\(.tags | gsub(","; " #"))\u001b[0m" end)'
 }
 
+# YouTube channel home -> its Videos tab; any other URL is printed unchanged
+yt_videos() {
+    _u=${1%%#*}
+    _u=${_u%%\?*}
+    _u=${_u%/}
+    _u=${_u%/featured}
+    case $_u in
+        http://*youtube.com/*|https://*youtube.com/*)
+            _p=${_u#*youtube.com/}
+            case $_p in
+                @*/*|channel/*/*|c/*/*|user/*/*) ;;   # already on some tab
+                @?*|channel/?*|c/?*|user/?*) printf '%s\n' "$_u/videos"; return ;;
+            esac ;;
+    esac
+    printf '%s\n' "$1"
+}
+
+open_mpv() {
+    # window appears at once; yt-dlp keeps resolving the stream behind it
+    setsid -f mpv --force-window=immediate -- "$1" >/dev/null 2>&1
+}
+
 case $1 in
     _bookmarks) bookmarks "$FZBUKU_CAT"; exit ;;
     _catpreview)
@@ -74,13 +100,17 @@ case $1 in
     _open)
         shift
         for u in "$@"; do
+            u=$(yt_videos "$u")
             if is_video "$u"; then
-                # window appears at once; yt-dlp keeps resolving the stream behind it
-                setsid -f mpv --force-window=immediate -- "$u" >/dev/null 2>&1
+                open_mpv "$u"
             else
                 setsid -f "$BROWSER_CMD" "$u" >/dev/null 2>&1
             fi
         done
+        exit ;;
+    _mpv)
+        shift
+        for u in "$@"; do open_mpv "$(yt_videos "$u")"; done
         exit ;;
     _preview)
         if [ -e "$FZBUKU_STATE" ]; then
@@ -131,15 +161,18 @@ pick_bookmarks() {   # $1 = category, $2 = initial query
         --height=100% --ansi -m --reverse \
         --delimiter='\t' --with-nth=3.. \
         --prompt="$1> " --query="$2" \
-        --header='enter open · tab mark · ^y copy · ^e edit · ^d delete · ^p page/details · esc back' \
+        --header='enter open · ^v mpv · tab mark · ^y copy · ^e edit · ^d delete · ^p page/details · ←/esc back' \
+        --with-shell='sh -c' \
         --preview="'$self' _preview {1} {2}" \
         --preview-window='down,40%,wrap' \
         --bind="enter:execute-silent('$self' _open {+2})+clear-selection" \
+        --bind="ctrl-v:execute-silent('$self' _mpv {+2})+clear-selection" \
         --bind="ctrl-y:execute-silent(printf '%s\n' {+2} | wl-copy -n)" \
         --bind="ctrl-e:execute(buku --nostdin -w {1})+reload('$self' _bookmarks)" \
         --bind="ctrl-d:execute('$self' _delete {+1})+reload('$self' _bookmarks)" \
         --bind="ctrl-p:execute-silent('$self' _toggle)+refresh-preview" \
         --bind='ctrl-/:toggle-preview' \
+        --bind='left:transform:if [ -n "$FZF_QUERY" ]; then echo backward-char; elif [ "$FZF_SELECT_COUNT" -gt 0 ]; then echo bell; else echo abort; fi' \
         >/dev/null
 }
 
@@ -147,12 +180,22 @@ if [ -n "$*" ]; then
     pick_bookmarks all "$*"
 fi
 
+cat=
 while :; do
-    cat=$(categories | fzf \
-        --height=100% --ansi --reverse --no-sort \
+    list=$(categories)
+    # row of the category we came back from (by name, as rows can shift);
+    # the "" forces a string comparison
+    pos=$(printf '%s\n' "$list" |
+        LAST=$cat awk -F'\t' '$1 "" == ENVIRON["LAST"] "" { print NR; exit }')
+    # --sync: the list must be loaded before start:pos() can move in it
+    cat=$(printf '%s\n' "$list" | fzf \
+        --height=100% --ansi --reverse --no-sort --sync \
+        --with-shell='sh -c' \
         --delimiter='\t' --with-nth=2 \
         --prompt='category> ' \
-        --header='enter choose · esc quit' \
+        --header='→/enter choose · esc quit' \
+        --bind="start:pos(${pos:-1})" \
+        --bind='right:transform:[ -n "$FZF_QUERY" ] && echo forward-char || echo accept' \
         --preview="'$self' _catpreview {1}" \
         --preview-window='right,60%' | cut -f1) || exit 0
     [ -n "$cat" ] || exit 0

@@ -65,7 +65,7 @@ for_window [app_id="^kitty-floating$"] floating enable, resize set width $floati
 
 # fzbuku bookmark browser (buku package); Super+M focuses it or opens it.
 set $bookmarks swaymsg '[app_id="^fzbuku$"] focus' || foot --app-id=fzbuku --title=fzbuku fzbuku
-for_window [app_id="^fzbuku$"] floating enable, resize set width $floating_width ppt height $floating_height ppt, move position center
+for_window [app_id="^fzbuku$"] move container to workspace number 1, workspace number 1, floating enable, resize set width $floating_width ppt height $floating_height ppt, move position center
 
 # File manager.
 set $file_manager luciole

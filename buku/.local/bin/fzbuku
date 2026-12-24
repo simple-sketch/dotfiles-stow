@@ -10,7 +10,10 @@
 #   buku -u ID --tag - cat:dev      remove it
 # A bookmark with several cat: tags is listed in each of those categories.
 #
-# Category list:   Enter/→ choose · Esc quit
+# Main page:       Enter/→ choose · Esc quit
+#                  Typing searches categories, #tags and all bookmarks (exact
+#                  match; start a word with ' for fuzzy). On a bookmark, Enter
+#                  opens it and Ctrl-v/y/e/d work as below.
 # Bookmark list:   Enter   open selection(s): firefox, incl. YouTube; other
 #                          video sites/files -> mpv (list stays open)
 #                  Ctrl-v  open selection(s) in mpv
@@ -49,27 +52,47 @@ JQ_PREP='def cats: .tags | split(",") | map(select(startswith("cat:")) | ltrimst
 
 json() { buku --nostdin -p -j 2>/dev/null; }
 
-# Category list:  name <TAB> count
-categories() {
-    json | jq -r "$JQ_PREP"' |
+# The two list functions below read the output of json on stdin.
+
+# Categories, then #tags:  - <TAB> name <TAB> shown text
+# ("-" stands where bookmark rows have their id)
+groups() {
+    jq -r "$JQ_PREP"' |
       ( "all\t\(length)" ),
       ( map(.cats[]) | group_by(.)[] | "\(.[0])\t\(length)" ),
-      ( map(select(.cats == [])) | select(length > 0) | "uncategorized\t\(length)" )' |
-    awk -F'\t' '{ printf "%s\t\033[1m%-20s\033[0m \033[90m%4d\033[0m\n", $1, $1, $2 }'
+      ( map(select(.cats == [])) | select(length > 0) | "uncategorized\t\(length)" ),
+      ( map(.tags | split(",")[]) | group_by(.)[] | "#\(.[0])\t\(length)" )' |
+    awk -F'\t' '{ printf "-\t%s\t\033[1m%-20s\033[0m \033[90m%4d\033[0m\n", $1, $1, $2 }'
 }
 
-# Bookmark list for category $1:  id <TAB> url <TAB> title <TAB> tags <TAB> url
+# Bookmark list for category or #tag $1:
+#   id <TAB> url <TAB> title <TAB> tags <TAB> description <TAB> url
 # (the first two are for the key bindings; the last is shown and searchable)
 bookmarks() {
-    json | jq -r --arg c "$1" "$JQ_PREP"' |
+    jq -r --arg c "$1" "$JQ_PREP"' |
       def pad($n): if length >= $n then .[0:$n-1] + "…" else . + " " * ($n - length) end;
-      map(select($c == "all" or (if $c == "uncategorized" then .cats == [] else any(.cats[]; . == $c) end)))
+      map(select($c == "all" or (if $c == "uncategorized" then .cats == []
+                                  elif $c[0:1] == "#" then any(.tags | split(",")[]; . == $c[1:])
+                                  else any(.cats[]; . == $c) end)))
       | sort_by(-.index)[]
       | "\(.index)\t\(.uri)\t"
         + (if $c == "all" then "\u001b[36m\((if .cats == [] then "-" else .cats | join(",") end) | pad(12))\u001b[0m " else "" end)
         + "\(.title | pad(60))\t"
         + (if .tags == "" then "" else "\u001b[90m#\(.tags | gsub(","; " #"))\u001b[0m" end)
+        + "\t\(.description // "" | gsub("[\t\r\n]+"; " "))"
         + "\t\u001b[90m\(.uri)\u001b[0m"'
+}
+
+# Main page: (re)build the full list, so that typing does not have to run buku
+main_build() {
+    _j=$(json)
+    { printf '%s\n' "$_j" | groups; printf '%s\n' "$_j" | bookmarks all; } >"$FZBUKU_MAIN"
+}
+
+# everything while searching, only the categories otherwise
+main_show() {
+    if [ -n "$FZF_QUERY" ]; then cat "$FZBUKU_MAIN"
+    else awk -F'\t' '$1 == "-" && $2 !~ /^#/' "$FZBUKU_MAIN"; fi
 }
 
 # YouTube channel home -> its Videos tab; any other URL is printed unchanged
@@ -95,10 +118,12 @@ open_mpv() {
 }
 
 case $1 in
-    _bookmarks) bookmarks "$FZBUKU_CAT"; exit ;;
+    _bookmarks) json | bookmarks "$FZBUKU_CAT"; exit ;;
+    _main) main_show; exit ;;
+    _rebuild) main_build; main_show; exit ;;
     _catpreview)
         esc=$(printf '\033')
-        bookmarks "$2" | cut -f3 | sed "s/${esc}\[[0-9;]*m//g; s/ *\$//"
+        json | bookmarks "$2" | cut -f3 | sed "s/${esc}\[[0-9;]*m//g; s/ *\$//"
         exit ;;
     _open)
         shift
@@ -160,7 +185,8 @@ export EDITOR
 # It lives in a private mktemp -d directory (no symlink tricks in a shared /tmp).
 FZBUKU_TMP=$(mktemp -d "${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/fzbuku.XXXXXX") || exit 1
 FZBUKU_STATE=$FZBUKU_TMP/web
-export FZBUKU_STATE
+FZBUKU_MAIN=$FZBUKU_TMP/main   # cached main page list
+export FZBUKU_STATE FZBUKU_MAIN
 # EXIT cleans up; HUP/INT/TERM must exit explicitly, or sh resumes after the trap.
 trap 'rm -rf "$FZBUKU_TMP"' EXIT
 trap 'exit 129' HUP    # terminal window closed
@@ -170,7 +196,7 @@ trap 'exit 143' TERM
 pick_bookmarks() {   # $1 = category, $2 = initial query
     FZBUKU_CAT=$1
     export FZBUKU_CAT
-    bookmarks "$1" | fzf \
+    json | bookmarks "$1" | fzf \
         --height=100% --ansi -m --reverse \
         --delimiter='\t' --with-nth=3.. \
         --prompt="$1> " --query="$2" \
@@ -195,22 +221,31 @@ fi
 
 cat=
 while :; do
-    list=$(categories)
+    main_build
+    list=$(FZF_QUERY='' main_show)
     # row of the category we came back from (by name, as rows can shift);
     # the "" forces a string comparison
     pos=$(printf '%s\n' "$list" |
-        LAST=$cat awk -F'\t' '$1 "" == ENVIRON["LAST"] "" { print NR; exit }')
+        LAST=$cat awk -F'\t' '$2 "" == ENVIRON["LAST"] "" { print NR; exit }')
     # --sync: the list must be loaded before start:pos() can move in it
     cat=$(printf '%s\n' "$list" | fzf \
-        --height=100% --ansi --reverse --no-sort --sync \
+        --height=100% --ansi --reverse --no-sort --sync --exact \
         --with-shell='sh -c' \
-        --delimiter='\t' --with-nth=2 \
+        --delimiter='\t' --with-nth=3.. \
         --prompt='category> ' \
-        --header='→/enter choose · esc quit' \
+        --header='type to search everything · →/enter choose · esc quit' \
+        --bind="change:first+transform:case \$FZF_QUERY,\$FZF_PROMPT in
+            ,search*)    echo \"change-prompt(category> )+reload('$self' _main)\" ;;
+            ?*,category*) echo \"change-prompt(search> )+reload('$self' _main)\" ;; esac" \
+        --bind="enter:transform:case {1} in -) echo accept ;; ?*) '$self' _open {2} ;; esac" \
+        --bind="ctrl-v:execute-silent([ {1} = - ] || '$self' _mpv {2})" \
+        --bind="ctrl-y:execute-silent([ {1} = - ] || printf '%s\n' {2} | wl-copy -n)" \
+        --bind="ctrl-e:execute([ {1} = - ] || buku --nostdin -w {1})+reload('$self' _rebuild)" \
+        --bind="ctrl-d:execute([ {1} = - ] || '$self' _delete {1})+reload('$self' _rebuild)" \
         --bind="start:pos(${pos:-1})" \
         --bind='right:transform:[ -n "$FZF_QUERY" ] && echo forward-char || echo accept' \
-        --preview="'$self' _catpreview {1}" \
-        --preview-window='right,60%' | cut -f1) || exit 0
+        --preview="if [ {1} = - ]; then '$self' _catpreview {2}; else '$self' _preview {1} {2}; fi" \
+        --preview-window='right,60%,wrap' | cut -f2) || exit 0
     [ -n "$cat" ] || exit 0
     pick_bookmarks "$cat" ""
 done

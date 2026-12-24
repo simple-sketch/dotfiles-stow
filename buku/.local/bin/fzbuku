@@ -8,6 +8,7 @@
 # Categories are tags of the form  cat:NAME  (e.g. cat:dev, cat:video).
 #   buku -u ID --tag + cat:dev      set category
 #   buku -u ID --tag - cat:dev      remove it
+# A bookmark with several cat: tags is listed in each of those categories.
 #
 # Category list:   Enter/→ choose · Esc quit
 # Bookmark list:   Enter   open selection(s): firefox, incl. YouTube; other
@@ -40,9 +41,9 @@ is_video() {
     return 1
 }
 
-# all bookmarks as JSON objects with a .cat field ("" = uncategorized)
-JQ_PREP='def cat: (.tags | split(",") | map(select(startswith("cat:"))) | .[0] // "") | ltrimstr("cat:");
-         [ .[] | . + { cat: cat,
+# all bookmarks as JSON objects with a .cats array ([] = uncategorized)
+JQ_PREP='def cats: .tags | split(",") | map(select(startswith("cat:")) | ltrimstr("cat:") | select(. != "")) | unique;
+         [ .[] | . + { cats: cats,
                        tags: (.tags | split(",") | map(select(. != "" and (startswith("cat:") | not))) | join(",")),
                        title: (if (.title // "") == "" then .uri else .title end) } ]'
 
@@ -52,21 +53,23 @@ json() { buku --nostdin -p -j 2>/dev/null; }
 categories() {
     json | jq -r "$JQ_PREP"' |
       ( "all\t\(length)" ),
-      ( map(select(.cat != "")) | group_by(.cat)[] | "\(.[0].cat)\t\(length)" ),
-      ( map(select(.cat == "")) | select(length > 0) | "uncategorized\t\(length)" )' |
+      ( map(.cats[]) | group_by(.)[] | "\(.[0])\t\(length)" ),
+      ( map(select(.cats == [])) | select(length > 0) | "uncategorized\t\(length)" )' |
     awk -F'\t' '{ printf "%s\t\033[1m%-20s\033[0m \033[90m%4d\033[0m\n", $1, $1, $2 }'
 }
 
-# Bookmark list for category $1:  id <TAB> url <TAB> title <TAB> tags
+# Bookmark list for category $1:  id <TAB> url <TAB> title <TAB> tags <TAB> url
+# (the first two are for the key bindings; the last is shown and searchable)
 bookmarks() {
     json | jq -r --arg c "$1" "$JQ_PREP"' |
       def pad($n): if length >= $n then .[0:$n-1] + "…" else . + " " * ($n - length) end;
-      map(select($c == "all" or (.cat == (if $c == "uncategorized" then "" else $c end))))
+      map(select($c == "all" or (if $c == "uncategorized" then .cats == [] else any(.cats[]; . == $c) end)))
       | sort_by(-.index)[]
       | "\(.index)\t\(.uri)\t"
-        + (if $c == "all" then "\u001b[36m\((if .cat == "" then "-" else .cat end) | pad(12))\u001b[0m " else "" end)
+        + (if $c == "all" then "\u001b[36m\((if .cats == [] then "-" else .cats | join(",") end) | pad(12))\u001b[0m " else "" end)
         + "\(.title | pad(60))\t"
-        + (if .tags == "" then "" else "\u001b[90m#\(.tags | gsub(","; " #"))\u001b[0m" end)'
+        + (if .tags == "" then "" else "\u001b[90m#\(.tags | gsub(","; " #"))\u001b[0m" end)
+        + "\t\u001b[90m\(.uri)\u001b[0m"'
 }
 
 # YouTube channel home -> its Videos tab; any other URL is printed unchanged
@@ -99,14 +102,17 @@ case $1 in
         exit ;;
     _open)
         shift
+        # videos go to mpv; the rest is collected in "$@" for one browser call
         for u in "$@"; do
+            shift
             u=$(yt_videos "$u")
             if is_video "$u"; then
                 open_mpv "$u"
             else
-                setsid -f "$BROWSER_CMD" "$u" >/dev/null 2>&1
+                set -- "$@" "$u"
             fi
         done
+        [ "$#" -eq 0 ] || setsid -f "$BROWSER_CMD" "$@" >/dev/null 2>&1
         exit ;;
     _mpv)
         shift
@@ -144,13 +150,20 @@ for c in buku jq fzf; do
     command -v "$c" >/dev/null 2>&1 || { echo "fzbuku: $c is not installed" >&2; exit 1; }
 done
 
+# buku -w refuses to run without $EDITOR
+if [ -z "$EDITOR" ]; then
+    EDITOR=${VISUAL:-$(command -v vim || echo vi)}
+fi
+export EDITOR
+
 # Preview mode flag: file exists = web page, absent = bookmark details.
 # It lives in a private mktemp -d directory (no symlink tricks in a shared /tmp).
 FZBUKU_TMP=$(mktemp -d "${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/fzbuku.XXXXXX") || exit 1
 FZBUKU_STATE=$FZBUKU_TMP/web
 export FZBUKU_STATE
-# EXIT cleans up; INT/TERM must exit explicitly, or sh resumes after the trap.
+# EXIT cleans up; HUP/INT/TERM must exit explicitly, or sh resumes after the trap.
 trap 'rm -rf "$FZBUKU_TMP"' EXIT
+trap 'exit 129' HUP    # terminal window closed
 trap 'exit 130' INT
 trap 'exit 143' TERM
 

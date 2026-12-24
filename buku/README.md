@@ -21,16 +21,24 @@ fzbuku QUERY    # search all bookmarks for QUERY
 
 | Key | Action |
 | --- | --- |
-| `Enter` | open selection(s): videos in mpv, everything else in Firefox |
+| `Enter` | open selection(s) in Firefox, including YouTube; other video sites and files in mpv |
+| `Ctrl-v` | open selection(s) in mpv |
 | `Tab` | mark several |
 | `Ctrl-y` | copy URL(s) |
 | `Ctrl-e` | edit in `$EDITOR` |
 | `Ctrl-d` | delete (asks first) |
 | `Ctrl-p` | preview: bookmark details or the web page (w3m) |
 | `Ctrl-/` | hide or show the preview |
+| `→` | choose the category |
+| `←` | back to categories, if nothing is marked |
 | `Esc` | back to categories, or quit |
 
-Categories are tags of the form `cat:NAME`:
+While the search box has text, `←` and `→` move the text cursor instead.
+The search matches titles, tags, and URLs. YouTube channels open on their
+Videos tab.
+
+Categories are tags of the form `cat:NAME`; a bookmark with several is listed in
+each:
 
 ```sh
 buku -u ID --tag + cat:dev    # set a category

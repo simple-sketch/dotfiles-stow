@@ -64,7 +64,7 @@ endif
 if filereadable(plug_path)
   plug#begin(vim_dir .. '/plugged')
 
-  Plug 'rose-pine/vim', { 'as': 'rose-pine' }
+  Plug 'sainnhe/gruvbox-material'
   Plug 'cohama/lexima.vim'
   # <CR> accepts the completion item instead of inserting a newline.
   g:lexima_accept_pum_with_enter = 1
@@ -82,7 +82,7 @@ if filereadable(plug_path)
     for plugin in values(g:plugs)
       if !isdirectory(get(plugin, 'dir', ''))
         execute 'PlugInstall --sync'
-        silent! colorscheme rosepine
+        silent! colorscheme gruvbox-material
         return
       endif
     endfor
@@ -198,7 +198,9 @@ if has('termguicolors')
   set termguicolors
 endif
 
-silent! colorscheme rosepine
+set background=dark
+g:gruvbox_material_background = 'hard'
+silent! colorscheme gruvbox-material
 
 # Keep recovery files out of project directories.
 final swap_dir = vim_dir .. '/swp'

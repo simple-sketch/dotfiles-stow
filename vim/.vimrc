@@ -66,8 +66,8 @@ if filereadable(plug_path)
 
   Plug 'sainnhe/gruvbox-material'
   Plug 'cohama/lexima.vim'
-  # <CR> accepts the completion item instead of inserting a newline.
-  g:lexima_accept_pum_with_enter = 1
+  # <CR> always starts a new line, even while the completion menu is shown.
+  g:lexima_accept_pum_with_enter = 0
   Plug 'tpope/vim-repeat'
   Plug 'tpope/vim-surround'
   Plug 'wellle/targets.vim'
@@ -110,6 +110,8 @@ set shiftwidth=4
 set softtabstop=-1
 set tabstop=4
 set hidden
+set autoread      # Silently reload unmodified buffers changed on disk.
+set history=1000
 set linebreak
 set breakindent
 # Send each redraw to the terminal atomically (DEC 2026, supported by Foot);
@@ -142,7 +144,7 @@ cnoremap <expr> <Down> wildmenumode() ? "\<C-E>\<Down>" : "\<Down>"
 
 # Insert-mode autocompletion from this buffer, other windows, listed and
 # unloaded buffers (5 matches each). <Tab>/<S-Tab> pick, <C-y> accepts,
-# <C-e> dismisses; lexima's <CR> also accepts while the menu is visible.
+# <C-e> dismisses; <CR> keeps the text as shown and starts a new line.
 set autocomplete
 set complete=.^5,w^5,b^5,u^5
 set completeopt=menuone,noselect,fuzzy,popup
@@ -190,8 +192,16 @@ set shortmess+=I # Skip the intro screen.
 set title
 set titlestring=%t%(\ %M%)%(\ (%{expand('%:~:h')})%)\ -\ Vim
 
+# Yanks go to the system clipboard; deletes and changes leave it alone. Plain p
+# puts the last yank or delete, <leader>p puts the system clipboard.
 if has('unnamedplus')
-  set clipboard=unnamedplus
+  nnoremap <expr> y v:register ==# '"' ? '"+y' : 'y'
+  xnoremap <expr> y v:register ==# '"' ? '"+y' : 'y'
+  nnoremap <expr> Y v:register ==# '"' ? '"+Y' : 'Y'
+  xnoremap <expr> Y v:register ==# '"' ? '"+Y' : 'Y'
+  nnoremap <leader>p "+p
+  xnoremap <leader>p "+p
+  nnoremap <leader>P "+P
 endif
 
 if has('termguicolors')
@@ -213,6 +223,12 @@ endfor
 &directory = swap_dir .. '//'
 &undodir = undo_dir .. '//'
 set undofile
+
+# sudoedit works on copies in /var/tmp; keep their contents out of undo files.
+augroup NoUndoForSudoedit
+  autocmd!
+  autocmd BufNewFile,BufReadPre /var/tmp/* setlocal noundofile
+augroup END
 
 # ModeChanged also handles leaving Insert mode with Ctrl-C.
 def UpdateRelativeNumbers()
@@ -249,8 +265,8 @@ def RenameVisualSelection()
   feedkeys(":%s///gc\<Left>\<Left>\<Left>", 'in')
 enddef
 
-# Detect files changed by checkouts, stashes, etc. (Vim asks before reloading
-# them, as 'autoread' is off) and refresh their GitGutter signs.
+# Reload files changed by checkouts, stashes, etc. (Vim only asks about buffers
+# with unsaved changes, as 'autoread' is on) and refresh their GitGutter signs.
 def RefreshAfterLazygit()
   checktime
   if exists(':GitGutterAll') == 2
@@ -298,10 +314,11 @@ nnoremap <silent> <leader>fc <Cmd>Changes<CR>
 nnoremap <silent> <leader>fC <Cmd>Commands<CR>
 
 # Alt-j/Alt-k move the current line or visual selection, keeping the selection.
-nnoremap <M-j> <Cmd>move .+1<CR>==
-nnoremap <M-k> <Cmd>move .-2<CR>==
-xnoremap <M-j> :move '>+1<CR>gv=gv
-xnoremap <M-k> :move '<-2<CR>gv=gv
+# A count moves that many lines, stopping at the start or end of the buffer.
+nnoremap <M-j> <Cmd>execute 'move' min([line('.') + v:count1, line('$')])<CR>==
+nnoremap <M-k> <Cmd>execute 'move' max([line('.') - v:count1 - 1, 0])<CR>==
+xnoremap <M-j> :<C-u>execute "'<,'>move" min([line("'>") + v:count1, line('$')])<CR>gv=gv
+xnoremap <M-k> :<C-u>execute "'<,'>move" max([line("'<") - v:count1 - 1, 0])<CR>gv=gv
 # Outside Foot (Kitty, Ghostty, tmux, ...) Alt arrives as an Escape prefix, so
 # map that too; there, Esc then j/k within 'timeoutlen' moves lines.
 # Only Foot is trusted with the mapping below: it answers Vim's modifyOtherKeys

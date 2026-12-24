@@ -75,6 +75,8 @@
   // Wide picker defaults; preview layouts and resized widths are saved by Zed.
   "file_finder": { "modal_max_width": "xlarge" },
   "call_hierarchy": { "modal_max_width": "xlarge" },
+  // Stay on the current file until a tab is confirmed in the switcher.
+  "tab_switcher": { "show_file_preview": false },
 
   // Match the quiet editing style of the Vim/Neovim packages.
   // Use Space c f to format on demand; projects can override these defaults.

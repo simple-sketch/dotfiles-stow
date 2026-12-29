@@ -1,4 +1,5 @@
 [bar.default]
+position = "bottom"
 auto_hide = true
 reserve_space = false
 auto_hide_delay_ms = 300

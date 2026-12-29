@@ -140,7 +140,7 @@ mode = "dark"
 directory = "~/Pictures/Wallpapers"
 
     [wallpaper.default]
-    path = "~/Pictures/Wallpapers/bizarre/wootha-talk-to-me.jpg"
+    path = "~/Pictures/Wallpapers/wootha-talk-to-me.jpg"
 
 [weather]
 enabled = false

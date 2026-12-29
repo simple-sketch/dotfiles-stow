@@ -47,6 +47,9 @@ focus_on_window_activation focus
 # Size and center app-created floating windows.
 for_window [floating] resize set width $floating_width ppt height $floating_height ppt, move position center
 
+# Hide the Noctalia bar whenever a new window opens.
+for_window [all] exec noctalia msg bar-hide >/dev/null
+
 # Float selected Wayland apps; include geometry because criteria are not re-run.
 for_window [app_id="^dev[.]noctalia[.]Noctalia$"] floating enable, resize set width $floating_width ppt height $floating_height ppt, move position center
 for_window [app_id="^dev[.]noctalia[.]luciole$"] floating enable, resize set width $floating_width ppt height $floating_height ppt, move position center

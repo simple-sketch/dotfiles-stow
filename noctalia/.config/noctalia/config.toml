@@ -17,6 +17,7 @@ capsule = true
 capsule_fill = "surface_container"
 capsule_border = "outline_variant"
 capsule_border_width = 1.0
+start = [ "launcher", "workspaces" ]
 center = [ "clock", "control-center", "privacy" ]
 end = [
     "tray",

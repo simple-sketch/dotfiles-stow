@@ -79,13 +79,14 @@ in the Git panel, settings, welcome screen, and image viewer.
 | --- | --- |
 | `Space f f` | Find file |
 | `Space f g` | Search project |
+| `g /` | Search project and focus the outline panel (Normal mode) |
 | `Space f b` | Pick an open buffer in the current pane |
 | `Space b b` | Pick an open buffer across panes in the editor |
 | `Space f l` | Search in the current buffer |
 | `Space f e` | Reveal the current file in the project panel |
 | `Space f s` / `Space f S` | Find symbol in file / project |
 | `Space f p` | Open recent project |
-| `Space e` | Toggle project panel focus |
+| `Space e` | Toggle the project panel |
 | `Space r` | Open text replacement, seeded from cursor/selection |
 | `n` / `Shift-n` | Next / previous match in project search results |
 | `Space c r` | Rename symbol through the language server |
@@ -127,7 +128,7 @@ in the project, outline, and Git changes lists. Zed supplies most of these list 
 
 Git history does not use these end-of-list keys. In the project, outline, and Git lists,
 `Space f f` finds a file, `Space f g` searches the project,
-and `Space f p` opens a recent project. `Space e` opens the project panel,
+and `Space f p` opens a recent project. `Space e` toggles the project panel,
 `Space g g` opens the Git panel, and `Space t t` opens the terminal panel.
 These leader keys do not apply in text fields or terminal input.
 The shared `Space f f` chord replaces the Project Panel's built-in `Space f` chord.
@@ -181,7 +182,8 @@ server; install a language extension from Zed when the language is not bundled.
 | `Alt-o` / `Alt-i` | Expand / shrink a syntax selection |
 | `Alt-p` / `Alt-n` in Visual mode | Select previous / next syntax sibling (also built-in `[n` / `]n`) |
 | `Alt-s` in Visual mode | Split selection into a selection per line |
-| `Alt-w` / `Alt-b` / `Alt-e` | Next subword start / previous start / next end |
+| `Alt-w` / `Alt-b` | Next / previous subword start |
+| `Alt-e` / `Alt-Shift-e` | Next / previous subword end |
 | `S` in Visual mode, then a delimiter | Surround selection |
 | `Shift-X` in Visual mode | Exchange the selected block with another selection |
 

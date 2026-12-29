@@ -41,7 +41,7 @@ git config --file ~/.config/git/identity user.email "EMAIL"
 
 | Package | Void packages and setup |
 | --- | --- |
-| `bash` | `bash-completion`, `eza`, `bat`, `fzf`, `fd`, `ripgrep`, `jq`, `zoxide`; `sysupdate` uses `xtools` and `flatpak` |
+| `bash` | `bash-completion`, `eza`, `bat`, `fzf`, `fd`, `ripgrep`, `jq`, `zoxide`; `sysupdate` uses `xtools` and `flatpak`, `vsva` uses `vsv` |
 | `buku` | see its [README](buku/README.md) |
 | `foot`, `zed` | JetBrainsMono Nerd Font; see the [Zed README](zed/README.md) |
 | `git` | `delta` (without it, `git log` shows nothing), `github-cli` |

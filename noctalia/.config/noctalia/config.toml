@@ -153,7 +153,7 @@ icon_color = "#ebcb8b"
 show_label = false
 
 [widget.network]
-show_label = false
+show_label = true
 
 [widget.volume]
 show_label = true

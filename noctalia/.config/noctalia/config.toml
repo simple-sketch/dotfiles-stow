@@ -6,6 +6,9 @@ auto_hide_delay_ms = 300
 show_on_workspace_switch = false
 thickness = 48
 scale = 1.35
+font_scale = 0.94
+# Stay above fullscreen apps.
+layer = "overlay"
 widget_spacing = 8
 # The rotated (portrait) Dell is only 1440 px wide; the end section needs the room.
 margin_ends = 24
@@ -23,8 +26,8 @@ center = [ "clock", "control-center", "privacy" ]
 end = [
     "tray",
     "notifications",
-    "volume",
     "keyboard_layout",
+    "volume",
     "brightness",
     "network",
     "bluetooth",
@@ -130,7 +133,7 @@ polkit_agent = true
 enabled = false
 
 [theme]
-builtin = "Nord"
+builtin = "Catppuccin"
 mode = "dark"
 
     # Noctalia themes only itself; other apps keep their own colors.
@@ -169,3 +172,5 @@ capsule = false
 
 [widget.workspaces]
 capsule = false
+# The pill draws its number smaller than other bar text.
+font_scale = 1.25

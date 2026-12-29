@@ -10,7 +10,8 @@ widget_spacing = 8
 margin_ends = 24
 # Outline separates the bar from dark windows; a role follows theme changes.
 border = "on_surface_variant"
-border_width = 1.0
+# Below 1 px dims the line without fixing its color; 1.0 is full brightness.
+border_width = 0.5
 compositor_blur = false
 capsule = true
 capsule_fill = "surface_container"

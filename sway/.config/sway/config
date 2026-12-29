@@ -181,7 +181,7 @@ bindsym --no-repeat --to-code $mod+backslash exec noctalia msg keyboard-layout-c
     # Window switcher.
     bindsym --no-repeat $mod+o exec $window_switcher_overview
 
-    # Peek at the Noctalia bar: it hides after 3 s unless the pointer is on it.
+    # Peek at the Noctalia bar: it hides after 5 s unless the pointer is on it.
     # Press again while it is visible to close it at once.
     bindsym --no-repeat $mod+Control+c exec ~/.config/sway/scripts/bar/peek.sh
 

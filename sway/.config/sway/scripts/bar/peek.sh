@@ -18,7 +18,7 @@ fi
 
 noctalia msg bar-show >/dev/null || exit 1
 flock -u 9
-sleep "${1:-3}"
+sleep "${1:-5}"
 flock 9
 [ "$(cat "$stamp")" = "$$" ] || exit 0
 exec noctalia msg bar-auto-hide-set on >/dev/null

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Launching from an app menu has no file arguments; opening an image does.
+if [ "$#" -gt 0 ]; then
+  exec swayimg "$@"
+fi
+
+# Pictures may contain only subdirectories; include images inside them.
+exec swayimg -e 'swayimg.imagelist.recursive = true' "$(xdg-user-dir PICTURES)"

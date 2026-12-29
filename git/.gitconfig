@@ -1,0 +1,29 @@
+[include]
+	# Your name and email, kept out of this repository; see README.md.
+	path = ~/.config/git/identity
+[user]
+	# Without that file, refuse to commit instead of guessing an address.
+	useConfigOnly = true
+[credential "https://github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[init]
+	defaultBranch = main
+[push]
+	# The first push of a new branch sets its upstream.
+	autoSetupRemote = true
+[pull]
+	# Never create a merge commit on pull; stop if the branches diverged.
+	ff = only
+[fetch]
+	prune = true
+[merge]
+	# Also show the common ancestor in conflicts.
+	conflictStyle = zdiff3
+[core]
+	pager = delta --dark
+[interactive]
+	diffFilter = delta --dark --color-only

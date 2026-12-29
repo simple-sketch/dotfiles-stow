@@ -1,0 +1,158 @@
+#!/bin/sh
+
+# Update Void and Flatpak packages by hand, then show what is left to do.
+# Never removes kernels, restarts services, or reboots.
+#   sysupdate        update, asking before each change
+#   sysupdate clean  drop outdated packages from the xbps cache; run it after a
+#                    good reboot, because cached packages are the way back
+
+summary=
+failed=0
+
+note() {
+    summary="$summary  $1
+"
+}
+
+fail() {
+    note "FAILED  $1 (exit $2)"
+    failed=1
+}
+
+finish() {
+    printf '\n== summary ==\n%s' "$summary"
+    exit "$1"
+}
+
+interrupted() {
+    trap '' INT TERM
+    note 'STOPPED by Ctrl-C or a signal: run it again to finish'
+    finish 130
+}
+trap interrupted INT TERM
+
+# sudo can run commands in their own terminal, so Ctrl-C may reach this script
+# only as an exit status above 128.
+check_signal() {
+    [ "$1" -le 128 ] || interrupted
+}
+
+# step NAME COMMAND...: run a command and note the result.
+step() {
+    name=$1
+    shift
+    printf '\n== %s ==\n' "$name"
+    "$@"
+    status=$?
+    check_signal "$status"
+    if [ "$status" -eq 0 ]; then
+        note "ok      $name"
+    else
+        fail "$name" "$status"
+    fi
+}
+
+# list NAME TODO COMMAND...: show what a command prints, and note TODO if there
+# is anything. Output counts even with a bad status: xcheckrestart exits 1 when
+# the last process it looks at needs a restart.
+list() {
+    name=$1 todo=$2
+    shift 2
+    printf '\n== %s ==\n' "$name"
+    output=$("$@")
+    status=$?
+    check_signal "$status"
+    if [ -n "$output" ]; then
+        printf '%s\n' "$output"
+        note "TODO    $todo"
+    elif [ "$status" -eq 0 ]; then
+        echo 'none'
+    else
+        fail "$name" "$status"
+    fi
+}
+
+# xbps updates itself in a separate transaction: -Su either updates only xbps,
+# or stops with status 16 (EBUSY) and asks for "-u xbps" first.
+# shellcheck disable=SC2329 # called through step
+update_packages() {
+    before=$(xbps-query -p pkgver xbps)
+    sudo xbps-install -Su
+    status=$?
+    if [ "$status" -eq 16 ]; then
+        sudo xbps-install -u xbps || return
+    elif [ "$status" -ne 0 ]; then
+        return "$status"
+    fi
+    [ "$(xbps-query -p pkgver xbps)" != "$before" ] || return 0
+    echo 'xbps itself was updated; now the other packages.'
+    sudo xbps-install -Su
+}
+
+# Held packages stay behind on purpose.
+# shellcheck disable=SC2329 # called through list
+waiting_updates() {
+    xbps-install -un | awk '$2 != "hold"'
+}
+
+remove_orphans() {
+    printf 'Remove these packages? [y/N] '
+    read -r answer || echo
+    case "$answer" in
+        y | Y | yes | YES) step 'orphan removal' sudo xbps-remove -oy ;;
+        *) note 'kept    orphans' ;;
+    esac
+}
+
+if [ ! -t 0 ]; then
+    echo 'sysupdate asks questions: run it in a terminal' >&2
+    exit 2
+fi
+
+case "$#:${1-}" in
+    0:) ;;
+    1:clean)
+        step 'clean package cache' sudo xbps-remove -O
+        finish "$failed"
+        ;;
+    *)
+        echo 'usage: sysupdate [clean]' >&2
+        exit 2
+        ;;
+esac
+
+step 'packages' update_packages
+
+# Answering no also exits 0, so look for updates still waiting.
+updated=no
+if [ "$failed" -eq 0 ]; then
+    list 'updates still waiting' 'install the updates still waiting' waiting_updates
+    [ -n "$output" ] || updated=yes
+fi
+
+# sudo, because some directories and other users' processes are private.
+list 'changed config files' 'merge the config files: sudo xdiff' sudo xdiff -l
+list 'programs using old files' 'restart these programs, or reboot' sudo xcheckrestart
+
+# Orphans can be wrong while the system is only partly updated.
+if [ "$updated" = yes ]; then
+    printf '\n== orphans ==\n'
+    orphans=$(xbps-query -O)
+    status=$?
+    check_signal "$status"
+    if [ "$status" -ne 0 ]; then
+        fail 'orphans' "$status"
+    elif [ -n "$orphans" ]; then
+        printf '%s\n' "$orphans"
+        remove_orphans
+    else
+        echo 'none'
+    fi
+else
+    note 'skipped orphans, because packages are not fully updated'
+fi
+
+step 'flatpak' flatpak update
+list 'old kernels' 'after a good reboot: sudo vkpurge rm <version>' vkpurge list
+
+finish "$failed"

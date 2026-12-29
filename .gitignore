@@ -1,0 +1,29 @@
+# Downloaded and managed automatically by vim-plug.
+/vim/.vim/autoload/plug.vim
+/vim/.vim/plugged/
+
+# Generated Vim state. These files are not configuration and may contain
+# local file paths or recoverable buffer contents.
+/vim/.vim/.netrwhist
+/vim/.vim/backup/
+/vim/.vim/swp/
+/vim/.vim/undo/
+/vim/.vim/view/
+/vim/.viminfo
+
+# Downloaded Yazi plugins; restore with `ya pkg install`.
+/yazi/.config/yazi/plugins/
+
+# Zed downloads themes into its (Stow-linked) config directory.
+/zed/.config/zed/themes/
+
+# SQLite temporary files next to the (Stow-linked) buku database.
+/buku/.local/share/buku/*.db-journal
+/buku/.local/share/buku/*.db-wal
+/buku/.local/share/buku/*.db-shm
+
+# Runtime state written by runit next to the audio services.
+/sway/.config/sway/audio-services/*/supervise/
+
+# Luciole writes its settings here when Stow links the whole directory.
+/luciole/.config/luciole/settings.toml

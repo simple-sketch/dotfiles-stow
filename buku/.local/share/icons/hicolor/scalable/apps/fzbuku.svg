@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b303b"/>
+      <stop offset="1" stop-color="#1c1f26"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffc857"/>
+      <stop offset="1" stop-color="#f29e38"/>
+    </linearGradient>
+  </defs>
+
+  <!-- tile -->
+  <rect x="8" y="8" width="112" height="112" rx="24" fill="url(#bg)"/>
+  <rect x="8.5" y="8.5" width="111" height="111" rx="23.5" fill="none" stroke="#ffffff" stroke-opacity=".08"/>
+
+  <!-- bookmark ribbon -->
+  <path d="M38 22h52a4 4 0 0 1 4 4v76l-30-18-30 18V26a4 4 0 0 1 4-4z" fill="url(#ribbon)"/>
+  <path d="M38 22h52a4 4 0 0 1 4 4v6H34v-6a4 4 0 0 1 4-4z" fill="#ffffff" fill-opacity=".18"/>
+
+  <!-- fzf prompt "> _" -->
+  <path d="M48 48l12 10-12 10" fill="none" stroke="#1c1f26" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="64" y="63" width="18" height="6" rx="3" fill="#1c1f26"/>
+</svg>

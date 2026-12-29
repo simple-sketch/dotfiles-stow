@@ -1,0 +1,8 @@
+#!/bin/sh
+# Stop the commit if a check fails; `git commit --no-verify` skips this.
+# It checks the working tree, which is what the desktop uses, not only staged changes.
+
+if ! output=$(make --no-print-directory check 2>&1); then
+    printf '%s\n\npre-commit: make check failed; nothing was committed\n' "$output" >&2
+    exit 1
+fi

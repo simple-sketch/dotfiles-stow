@@ -1,0 +1,50 @@
+# ─────────────────────────────────────────────────────────────
+# Layout: each section = a HEADER (query feed = all articles of
+# that section) followed by its individual feeds (indented).
+# Order in this file = order on screen.
+# Add a feed: put it under the right header with the same tags.
+# ─────────────────────────────────────────────────────────────
+
+# ── BLOGS ──
+"query:■ BLOGS:tags # \"blog\""
+https://geohot.github.io/blog/feed.xml              blog "~    geohot"
+https://martinfowler.com/feed.atom                  blog "~    Martin Fowler"
+https://blog.ploeh.dk/rss.xml                       blog "~    Mark Seemann"
+https://simonwillison.net/atom/everything/          blog "~    Simon Willison"
+https://use-the-index-luke.com/blog/feed            blog "~    Use The Index, Luke"
+https://lobste.rs/rss                               blog "~    Lobsters"
+https://www.openculture.com/feed                    blog "~    Open Culture"
+https://beej.us/blog/rss.xml                        blog "~    Beej"
+https://austinhenley.com/blog/feed.rss              blog "~    Austin Henley"
+https://www.johncoulthart.com/feuilleton/feed/      blog "~    John Coulthart"
+https://publicdomainreview.org/rss.xml               blog "~    The Public Domain Review"
+https://50watts.com/rss/                            blog "~    50 Watts"
+https://monsterbrains.blogspot.com/feeds/posts/default blog "~    Monster Brains"
+https://strangeflowers.wordpress.com/feed/         blog "~    Strange Flowers"
+https://strangeco.blogspot.com/feeds/posts/default  blog "~    Strange Company"
+https://poulwebb.blogspot.com/feeds/posts/default   blog "~    Art & Artists (Poul Webb)"
+https://illustrationart.blogspot.com/feeds/posts/default blog "~    Illustration Art"
+https://www.messynessychic.com/feed/                blog "~    Messy Nessy Chic"
+https://animationobsessive.substack.com/feed        blog "~    Animation Obsessive"
+https://linesandcolors.com/feed/                    blog "~    Lines and Colors"
+https://wearethemutants.com/feed/                   blog "~    We Are the Mutants"
+https://americansuburbx.com/feed                    blog "~    American Suburb X"
+https://fmhy.net/feed.rss                           blog "~    FMHY"
+https://danluu.com/atom.xml                         blog "~    Dan Luu"
+https://brooker.co.za/blog/rss.xml                  blog "~    Marc Brooker"
+https://blog.pragmaticengineer.com/rss/             blog "~    The Pragmatic Engineer"
+https://www.muddycolors.com/feed/                   blog "~    Muddy Colors"
+
+# ── YOUTUBE · PROGRAMMING ──
+"query:■ YOUTUBE · PROGRAMMING:tags # \"yt-prog\""
+https://www.youtube.com/feeds/videos.xml?channel_id=UCHnBsf2rH-K7pn09rb3qvkA youtube yt-prog "~    CMU Database Group"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCbvDQKzAJ5GwCjTrv4FWkxg youtube yt-prog "~    Jordan has no life"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCaTznQhurW5AaiYPbhEA-KA youtube yt-prog "~    Molly Rocket"
+
+# ── YOUTUBE · ART ──
+"query:■ YOUTUBE · ART:tags # \"yt-art\""
+https://www.youtube.com/feeds/videos.xml?channel_id=UCEP5zb_eXvX2q2BlH8XkXNA youtube yt-art "~    Pete Beard"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCQ9jJr1rsF4ub3Zm9lJIKaA youtube yt-art "~    Shoot The Moon"
+https://www.youtube.com/feeds/videos.xml?channel_id=UC7mtmlqZNhVIkTnexdqMbRA youtube yt-art "~    Blind Dweller"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCj-_77Q1UK8qx2XJaYILagA youtube yt-art "~    Inspiraggio"
+https://www.youtube.com/feeds/videos.xml?channel_id=UCVcOF5meBNPBMVRelAJKBEA youtube yt-art "~    Secessio"

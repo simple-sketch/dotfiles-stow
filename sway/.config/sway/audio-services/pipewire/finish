@@ -1,0 +1,4 @@
+#!/bin/sh
+# Restart pipewire-pulse too: its fallback sink and modules use the old connection.
+echo "pipewire: exited with code $1, signal $2" >&2
+exec sv term ../pipewire-pulse

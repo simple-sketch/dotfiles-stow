@@ -1,0 +1,39 @@
+# newsboat — minimal
+
+refresh-on-startup yes
+reload-threads 4
+confirm-exit no
+text-width 80
+browser "~/.local/bin/newsboat-open %u"   # yt -> mpv, rest -> xdg-open
+
+# vim keys
+bind-key j down
+bind-key k up
+bind-key g home
+bind-key G end
+bind-key l open
+bind l article open-in-browser   # in an article, l opens its link
+bind h articlelist,article quit
+bind-key ^d halfpagedown
+bind-key ^u halfpageup
+
+# o (or l in an article) = smart open (youtube -> mpv)
+# v = force mpv, a = audio only (both mark read)
+bind v articlelist,article set browser "~/.local/bin/newsboat-open --mpv %u" ; open-in-browser-and-mark-read ; set browser "~/.local/bin/newsboat-open %u" -- "Play in mpv"
+bind a articlelist,article set browser "~/.local/bin/newsboat-open --audio %u" ; open-in-browser-and-mark-read ; set browser "~/.local/bin/newsboat-open %u" -- "Play audio only"
+
+
+# ── sections / readability ──
+feed-sort-order none              # keep order of the urls file
+prepopulate-query-feeds yes       # section headers filled on startup
+feedlist-format "%4i %n %11u  %t"
+
+# selection bar (full line; highlight-feed removed since it paints over it — newsboat #1415)
+color listnormal         default default
+color listnormal_unread  default default bold
+color listfocus          black   cyan
+color listfocus_unread   black   cyan    bold
+
+# hide YouTube Shorts
+ignore-mode "display"
+ignore-article "*" "link =~ \"youtube.com/shorts\""

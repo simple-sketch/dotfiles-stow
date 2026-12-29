@@ -1,0 +1,4 @@
+#!/bin/sh
+# Wait for PipeWire: runsv retries every second until its socket exists.
+[ -S "$XDG_RUNTIME_DIR/pipewire-0" ] || exit 1
+exec pipewire-pulse

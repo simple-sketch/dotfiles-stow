@@ -1,0 +1,11 @@
+#!/bin/sh
+
+# Show user and system runit services together. View only: arguments are
+# ignored, because vsv passes unknown subcommands on to sv.
+
+# User services first, so they show before the sudo prompt.
+echo '== user =='
+vsv -d "$HOME/.config/sway/audio-services" status
+
+echo '== system =='
+sudo vsv -d /var/service status

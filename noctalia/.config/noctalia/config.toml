@@ -1,0 +1,148 @@
+[bar.default]
+compositor_blur = false
+capsule = true
+capsule_fill = "surface_container"
+capsule_border = "outline_variant"
+capsule_border_width = 1.0
+center = [ "clock", "control-center", "privacy" ]
+end = [
+    "tray",
+    "notifications",
+    "volume",
+    "keyboard_layout",
+    "brightness",
+    "network",
+    "bluetooth",
+    "battery",
+    "caffeine"
+]
+
+[notification]
+show_actions = true
+follow_focused_output = true
+
+[osd]
+follow_focused_output = true
+
+    [osd.kinds]
+    lock_keys = false
+
+[control_center.media]
+show_visualizer = false
+
+[[control_center.shortcuts]]
+type = "wifi"
+
+[[control_center.shortcuts]]
+type = "bluetooth"
+
+[[control_center.shortcuts]]
+type = "caffeine"
+
+[[control_center.shortcuts]]
+type = "dark_mode"
+
+[[control_center.shortcuts]]
+type = "notification"
+
+[[control_center.shortcuts]]
+type = "power_profile"
+
+[battery]
+warning_threshold = 15
+
+[brightness]
+enable_ddcutil = true
+
+[idle]
+behavior_order = [ "lock", "screen-off", "lock-and-suspend" ]
+
+    [idle.behavior.lock]
+    action = "lock"
+    enabled = true
+    timeout = 300.0
+
+    # Suspend only while a battery discharges; on AC the screen still locks and
+    # turns off. The adapter's name differs between laptops, the state does not.
+    [idle.behavior.lock-and-suspend]
+    action = "command"
+    command = "grep -qsx Discharging /sys/class/power_supply/BAT*/status && noctalia msg session lock-and-suspend"
+    enabled = true
+    timeout = 450.0
+
+    [idle.behavior.screen-off]
+    action = "screen_off"
+    enabled = true
+    timeout = 330.0
+
+[lockscreen]
+blur_intensity = 0.0
+fingerprint = false
+transition = []
+
+[[plugins.source]]
+enabled = false
+kind = "git"
+location = "https://github.com/noctalia-dev/official-plugins"
+name = "official"
+
+[[plugins.source]]
+enabled = false
+kind = "git"
+location = "https://github.com/noctalia-dev/community-plugins"
+name = "community"
+
+[shell]
+clipboard_enabled = false
+offline_mode = true
+polkit_agent = true
+
+    [shell.launcher]
+    default_view = "all"
+
+    [shell.screenshot]
+    annotate = true
+    confirm_region = true
+    skip_annotate_on_copy_save = true
+    directory = "~/Pictures/Screenshots"
+
+[system.monitor]
+enabled = false
+
+[theme]
+builtin = "Nord"
+mode = "dark"
+
+    # Noctalia themes only itself; other apps keep their own colors.
+    [theme.templates]
+    enable_builtin_templates = false
+    builtin_ids = []
+
+[wallpaper]
+directory = "~/Pictures/Wallpapers"
+
+    [wallpaper.default]
+    path = "~/Pictures/Wallpapers/bizarre/wootha-talk-to-me.jpg"
+
+[weather]
+enabled = false
+
+[widget.bluetooth]
+show_label = true
+
+[widget.brightness]
+icon_color = "#ebcb8b"
+show_label = false
+
+[widget.volume]
+show_label = true
+
+[widget.privacy]
+hide_inactive = true
+active_color = "error"
+
+[widget.clock]
+capsule = false
+
+[widget.workspaces]
+capsule = false

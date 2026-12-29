@@ -1,0 +1,2 @@
+#!/bin/sh
+echo "wireplumber: exited with code $1, signal $2" >&2

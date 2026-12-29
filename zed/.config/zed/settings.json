@@ -1,0 +1,148 @@
+{
+  // Installed automatically on a fresh setup (extension IDs from the Zed registry).
+  "auto_install_extensions": {
+    "csv": true,
+    "dockerfile": true,
+    "html": true,
+    "java": true,
+    "material-icon-theme": true,
+    "ruby": true,
+    "sql": true,
+    "toml": true,
+    "xml": true,
+  },
+  "git_panel": {
+    "dock": "left"
+  },
+  "debugger": {
+    "dock": "left"
+  },
+  // Requires the Material Icon Theme extension.
+  "icon_theme": "Material Icon Theme",
+  "project_panel": {
+    "dock": "left",
+    "git_status_indicator": true,
+  },
+  // Hide collaboration (channels/contacts/calls) UI; Zed has no switch to remove the service itself.
+  "collaboration_panel": {
+    "button": false,
+  },
+  "show_call_status_icon": false,
+  "agent_servers": {
+    "pi-acp": {
+      "default_config_options": {
+        "model": "openai/gpt-6.2-sol"
+      },
+      "type": "registry",
+    },
+    "codex-acp": {
+      "type": "registry",
+    },
+  },
+  "agent": {
+    "threads_sidebar": {
+      "position": "right"
+    },
+    "dock": "right",
+    "commit_message_instructions": "Use Conventional Commits format: <type>(<scope>): <description>. Keep the subject imperative, concise, and under 72 characters. Add a short body only when it provides useful context. Return only the commit message, with no quotes or Markdown.",
+  },
+  // Vim editing, with a Space-leader keymap in keymap.json.
+  "vim_mode": true,
+  "helix_mode": false,
+  "vim": {
+    "toggle_relative_line_numbers": true,
+    "use_system_clipboard": "on_yank",
+    // Smart-case f/t/F/T, matching use_smartcase_search below.
+    "use_smartcase_find": true,
+    // Keep the yank flash on screen a little longer (default 200 ms).
+    "highlight_on_yank_duration": 350,
+  },
+  "which_key": {
+    "enabled": true,
+    "delay_ms": 500,
+  },
+  "status_bar": {
+    "line_endings_button": true,
+  },
+
+  // Wide picker defaults; preview layouts and resized widths are saved by Zed.
+  "file_finder": { "modal_max_width": "xlarge" },
+  "call_hierarchy": { "modal_max_width": "xlarge" },
+  // Stay on the current file until a tab is confirmed in the switcher.
+  "tab_switcher": { "show_file_preview": false },
+
+  // Match the quiet editing style of the Vim/Neovim packages.
+  // Use Space c f to format on demand; projects can override these defaults.
+  "format_on_save": "off",
+  "use_on_type_format": false,
+  "autosave": {
+    "after_delay": {
+      "milliseconds": 1000,
+    },
+  },
+  "show_edit_predictions": false,
+  // Disable edit prediction entirely; also removes its status-bar button.
+  "edit_predictions": { "provider": "none", "button": false },
+  "use_smartcase_search": true,
+  "vertical_scroll_margin": 5,
+  "scroll_beyond_last_line": "off",
+  "cursor_blink": false,
+  "cursor_animation": {
+    "enabled": false,
+  },
+
+  // A heavier programming font with Nerd Font symbols.
+  "buffer_font_family": "JetBrainsMono Nerd Font",
+  "buffer_font_size": 18,
+  "buffer_font_weight": 600,
+  "buffer_line_height": { "custom": 1.35 },
+  "ui_font_size": 15,
+  // Larger text in the agent panel (messages, and the message editor/code blocks).
+  "agent_ui_font_size": 19,
+  "agent_buffer_font_size": 18,
+  // Ctrl+mouse wheel zooms the font in editors, terminals and diff views.
+  "mouse_wheel_zoom": true,
+  "terminal": {
+    "font_family": "JetBrainsMono Nerd Font Mono",
+    "blinking": "off",
+  },
+
+  // Keep the local cursor white across themes.
+  "experimental.theme_overrides": {
+    "players": [{ "cursor": "#FFFFFF" }],
+    "vim.helix_jump_label.foreground": "#FFD75F",
+  },
+
+  // Built into Zed; needs no extension.
+  "theme": "Ayu Mirage",
+  "theme_overrides": {
+    "Ayu Mirage": {
+      "vim.yank.background": "#FFD75F99",
+    },
+  },
+  "indent_guides": { "active_line_width": 2 },
+  "soft_wrap": "bounded",
+  "preferred_line_length": 120,
+  "tabs": { "git_status": true },
+  "toolbar": {
+    "quick_actions": false,
+    "selections_menu": false,
+  },
+  "git": { "inline_blame": { "enabled": false } },
+  // Minimap, inlay hints and inline diagnostics are already off by default (Zed 1.31).
+
+  // Treat files as Java-style properties files.
+  "file_types": {
+    "Properties": ["config", "*.conf", "*.list", "*.desktop"],
+  },
+
+  // Language-specific editing and formatting defaults.
+  "languages": {
+    // Keep JDTLS for Java; Zed supplies indentation and whitespace defaults.
+    "Java": { "formatter": "language_server" },
+    // JS/TS retain Zed's default formatter integration; only indent size is pinned.
+    "JavaScript": { "tab_size": 2 },
+    "TypeScript": { "tab_size": 2 },
+    "TSX": { "tab_size": 2 },
+  },
+}

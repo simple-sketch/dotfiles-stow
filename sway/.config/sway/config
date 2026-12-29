@@ -181,8 +181,8 @@ bindsym --no-repeat --to-code $mod+backslash exec noctalia msg keyboard-layout-c
     # Window switcher.
     bindsym --no-repeat $mod+o exec $window_switcher_overview
 
-    # Toggle Noctalia bars and reserved space.
-    bindsym --no-repeat $mod+Control+c exec noctalia msg bar-toggle
+    # Peek at the Noctalia bar: it hides after 3 s unless the pointer is on it.
+    bindsym --no-repeat $mod+Control+c exec ~/.config/sway/scripts/bar/peek.sh
 
     # Super+drag inside windows moves; Super+right-drag resizes (also tiled windows).
     floating_modifier $mod normal

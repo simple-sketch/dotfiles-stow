@@ -2,7 +2,7 @@
 position = "bottom"
 auto_hide = true
 reserve_space = false
-auto_hide_delay_ms = 300
+auto_hide_delay_ms = 3000
 show_on_workspace_switch = false
 thickness = 48
 scale = 1.35

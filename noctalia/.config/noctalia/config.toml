@@ -3,6 +3,11 @@ auto_hide = true
 reserve_space = false
 auto_hide_delay_ms = 300
 show_on_workspace_switch = false
+thickness = 44
+scale = 1.25
+widget_spacing = 8
+# The rotated (portrait) Dell is only 1440 px wide; the end section needs the room.
+margin_ends = 24
 compositor_blur = false
 capsule = true
 capsule_fill = "surface_container"
@@ -136,6 +141,9 @@ show_label = true
 
 [widget.brightness]
 icon_color = "#ebcb8b"
+show_label = false
+
+[widget.network]
 show_label = false
 
 [widget.volume]

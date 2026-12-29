@@ -8,6 +8,9 @@ scale = 1.35
 widget_spacing = 8
 # The rotated (portrait) Dell is only 1440 px wide; the end section needs the room.
 margin_ends = 24
+# Outline separates the bar from dark windows; a role follows theme changes.
+border = "on_surface_variant"
+border_width = 1.0
 compositor_blur = false
 capsule = true
 capsule_fill = "surface_container"

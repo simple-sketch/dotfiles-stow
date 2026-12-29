@@ -1,4 +1,8 @@
 [bar.default]
+auto_hide = true
+reserve_space = false
+auto_hide_delay_ms = 300
+show_on_workspace_switch = false
 compositor_blur = false
 capsule = true
 capsule_fill = "surface_container"

@@ -67,3 +67,4 @@ video/x-ms-wmv=mpv.desktop;
 video/x-msvideo=mpv.desktop;
 x-scheme-handler/http=firefox.desktop;
 x-scheme-handler/https=firefox.desktop;
+x-scheme-handler/claude-cli=claude-code-url-handler.desktop

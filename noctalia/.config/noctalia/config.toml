@@ -1,7 +1,9 @@
 [bar.default]
 position = "bottom"
 auto_hide = true
-reserve_space = false
+# Windows move aside while the bar is visible and refill the space when it hides.
+reserve_space = true
+auto_hide_reserve_space = true
 auto_hide_delay_ms = 1000
 show_on_workspace_switch = false
 thickness = 48
@@ -39,13 +41,13 @@ end = [
 thickness = 44
 scale = 1.25
 
-# Just above the bar; offset_y clears its thickness.
+# The bar reserves its space while visible, which lifts popups; offset_y is just the gap.
 [notification]
 show_actions = true
 follow_focused_output = true
 position = "bottom_right"
 scale = 1.35
-offset_y = 56
+offset_y = 8
 # Same outline as the bar.
 border_color = "on_surface_variant"
 

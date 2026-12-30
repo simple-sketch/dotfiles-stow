@@ -14,8 +14,7 @@ widget_spacing = 8
 margin_ends = 24
 # Outline separates the bar from dark windows; a role follows theme changes.
 border = "on_surface_variant"
-# Below 1 px dims the line without fixing its color; 1.0 is full brightness.
-border_width = 0.5
+border_width = 1.0
 compositor_blur = false
 capsule = true
 capsule_fill = "surface_container"
@@ -40,12 +39,22 @@ end = [
 thickness = 44
 scale = 1.25
 
+# Just above the bar; offset_y clears its thickness.
 [notification]
 show_actions = true
 follow_focused_output = true
+position = "bottom_right"
+scale = 1.35
+offset_y = 56
+# Same outline as the bar.
+border_color = "on_surface_variant"
 
 [osd]
 follow_focused_output = true
+position = "center"
+position_vertical = "center"
+scale = 1.5
+border_color = "on_surface_variant"
 
     [osd.kinds]
     lock_keys = false

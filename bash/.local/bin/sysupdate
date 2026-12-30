@@ -9,6 +9,7 @@
 
 summary=
 failed=0
+hint=
 
 note() {
     summary="$summary  $1
@@ -57,11 +58,14 @@ step() {
 
 # list NAME TODO COMMAND...: show what a command prints, and note TODO if there
 # is anything. Output counts even with a bad status: xcheckrestart exits 1 when
-# the last process it looks at needs a restart.
+# the last process it looks at needs a restart. Set hint first to print a line
+# before a slow command.
 list() {
     name=$1 todo=$2
     shift 2
     printf '\n== %s ==\n' "$name"
+    [ -z "$hint" ] || printf '%s\n' "$hint"
+    hint=
     output=$("$@")
     status=$?
     check_signal "$status"
@@ -160,6 +164,9 @@ fi
 
 # sudo, because some directories and other users' processes are private.
 list 'changed config files' 'merge the config files: sudo xdiff' sudo xdiff -l
+# xcheckrestart looks up the package of every process it finds, and list shows
+# nothing until it ends.
+hint='checking every process; this can take a few minutes after a big update'
 list 'programs using old files' 'restart these programs, or reboot' sudo xcheckrestart
 
 kernel_todo='remove the old kernels: sudo vkpurge rm <version>'

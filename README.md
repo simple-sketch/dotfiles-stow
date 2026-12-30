@@ -48,7 +48,7 @@ git config --file ~/.config/git/identity user.email "EMAIL"
 | `lazygit` | `lazygit`, `delta` |
 | `lazyvim` | `neovim`, `neovide`, `tree-sitter-cli`, `ripgrep`, `fd`, a C compiler (`base-devel`) |
 | `mpv`, `newsboat` | see their READMEs: [mpv](mpv/README.md), [newsboat](newsboat/README.md) |
-| `sway` | `noctalia`, `foot`, `kitty`, `firefox`, `luciole`, `shikane`, `python3`, `jq`, `gnome-keyring`, `libnotify`, `pipewire`, `wireplumber`; also the `buku` (Super+M) and `lazyvim` (Super+T) packages |
+| `sway` | `noctalia`, `foot`, `kitty`, `firefox`, `luciole`, `shikane`, `python3`, `jq`, `gnome-keyring`, `libnotify`, `pipewire`, `wireplumber`, [`sway-overview`](https://github.com/simple-sketch/sway-overview) (Super+O; without it, Noctalia's window switcher opens); also the `buku` (Super+M) and `lazyvim` (Super+T) packages |
 | `swayimg` | `swayimg` |
 | `vim` | `vim`, `curl` (downloads the plugins at first start) |
 | `xdg-desktop-portal` | `luciole`, `gnome-keyring`, `xdg-desktop-portal-gtk`, `xdg-desktop-portal-wlr` with `wmenu`, `slurp`, and `grim` for screen sharing and screenshots |

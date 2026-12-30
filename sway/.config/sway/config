@@ -97,8 +97,8 @@ for_window [app_id="^mpv$"] move container to workspace number 5, workspace numb
 # mpv audio-only player from newsboat (newsboat-open --audio): small float, stays put.
 for_window [app_id="^mpv-audio$"] floating enable, resize set width 500 px height 120 px, move position center
 
-# Window switcher.
-set $window_switcher_overview noctalia msg window-switcher
+# Workspace overview, or Noctalia's window switcher while it is not installed.
+set $workspace_overview command -v sway-overview >/dev/null && exec sway-overview || exec noctalia msg window-switcher
 
 ### Displays (Shikane)
 
@@ -181,8 +181,11 @@ bindsym --no-repeat --to-code $mod+backslash exec noctalia msg keyboard-layout-c
     # Editor.
     bindsym --no-repeat $mod+t fullscreen disable; exec $text_editor
 
-    # Window switcher.
-    bindsym --no-repeat $mod+o exec $window_switcher_overview
+    # Workspace overview.
+    bindsym --no-repeat $mod+o exec $workspace_overview
+
+    # Force-close a stuck workspace overview, on the lock screen too.
+    bindsym --locked --no-repeat $mod+Shift+Escape exec pkill -KILL -x sway-overview
 
     # Toggle the Noctalia bar.
     bindsym --no-repeat $mod+Control+c exec noctalia msg bar-toggle

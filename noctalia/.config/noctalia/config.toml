@@ -88,6 +88,15 @@ warning_threshold = 15
 [brightness]
 enable_ddcutil = true
 
+# Hold the pointer in the top-left corner for the workspace overview, like Super+O.
+[hot_corners]
+enabled = true
+delay_ms = 100
+
+    [hot_corners.top_left]
+    action = "command"
+    command = "command -v sway-overview >/dev/null && exec sway-overview || exec noctalia msg window-switcher"
+
 [idle]
 behavior_order = [ "lock", "screen-off", "lock-and-suspend" ]
 

@@ -1,15 +1,13 @@
 [bar.default]
 position = "top"
-auto_hide = true
-# The bar slides over windows; they never move or resize for it.
-reserve_space = false
-auto_hide_delay_ms = 1000
-show_on_workspace_switch = false
+auto_hide = false
+# Windows never sit under the bar.
+reserve_space = true
 thickness = 48
 scale = 1.35
 font_scale = 0.94
-# Stay above fullscreen apps.
-layer = "overlay"
+# Below fullscreen apps, so it never covers a video.
+layer = "top"
 widget_spacing = 8
 # The rotated (portrait) Dell is only 1440 px wide; the end section needs the room.
 margin_ends = 24

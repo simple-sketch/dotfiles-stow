@@ -153,10 +153,10 @@ enabled = false
 builtin = "Catppuccin"
 mode = "dark"
 
-    # Noctalia themes only itself; other apps keep their own colors.
+    # Noctalia themes itself and Luciole; other apps keep their own colors.
     [theme.templates]
-    enable_builtin_templates = false
-    builtin_ids = []
+    enable_builtin_templates = true
+    builtin_ids = [ "luciole" ]
 
 [wallpaper]
 directory = "~/Pictures/Wallpapers"

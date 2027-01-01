@@ -34,6 +34,9 @@ https://danluu.com/atom.xml                         blog "~    Dan Luu"
 https://brooker.co.za/blog/rss.xml                  blog "~    Marc Brooker"
 https://blog.pragmaticengineer.com/rss/             blog "~    The Pragmatic Engineer"
 https://www.muddycolors.com/feed/                   blog "~    Muddy Colors"
+https://berthub.eu/articles/index.xml               blog "~    Bert Hubert"
+https://matklad.github.io/feed.xml                  blog "~    matklad"
+https://cedardb.com/blog/index.xml                  blog "~    CedarDB"
 
 # ── YOUTUBE · PROGRAMMING ──
 "query:■ YOUTUBE · PROGRAMMING:tags # \"yt-prog\""

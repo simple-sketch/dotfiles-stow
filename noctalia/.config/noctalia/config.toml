@@ -191,3 +191,6 @@ capsule = false
 capsule = false
 # The pill draws its number smaller than other bar text.
 font_scale = 1.25
+# Show Sway workspace names; the default length of 1 would cut them to the number.
+label_source = "name"
+max_label_chars = 12

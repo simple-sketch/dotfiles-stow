@@ -180,6 +180,12 @@ bindsym --no-repeat --to-code $mod+backslash exec noctalia msg keyboard-layout-c
 
     # Workspace overview.
     bindsym --no-repeat $mod+o exec $workspace_overview
+    # Three-finger swipe: up opens the overview, down closes it, sideways changes
+    # workspace. Inside the overview, two-finger scrolling moves around.
+    bindgesture swipe:3:up exec sway-overview --open
+    bindgesture swipe:3:down exec sway-overview --close
+    bindgesture swipe:3:left workspace next_on_output
+    bindgesture swipe:3:right workspace prev_on_output
 
     # Force-close a stuck workspace overview, on the lock screen too.
     bindsym --locked --no-repeat $mod+Shift+Escape exec pkill -KILL -x sway-overview

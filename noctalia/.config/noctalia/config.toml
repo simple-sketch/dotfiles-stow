@@ -38,11 +38,11 @@ end = [
 thickness = 44
 scale = 1.25
 
-# The bar is at the top, so offset_y is just the gap to the screen edge.
+# Same edge as the bar; offset_y is the gap to it.
 [notification]
 show_actions = true
 follow_focused_output = true
-position = "bottom_right"
+position = "top_right"
 scale = 1.35
 offset_y = 8
 # Same outline as the bar.

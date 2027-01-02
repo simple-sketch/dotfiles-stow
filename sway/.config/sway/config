@@ -95,7 +95,7 @@ for_window [app_id="^mpv$"] move container to workspace number 5, workspace numb
 for_window [app_id="^mpv-audio$"] floating enable, resize set width 500 px height 120 px, move position center
 
 # Workspace overview, or Noctalia's window switcher while it is not installed.
-set $workspace_overview command -v sway-overview >/dev/null && exec sway-overview || exec noctalia msg window-switcher
+set $workspace_overview command -v swayexpo >/dev/null && exec swayexpo || exec noctalia msg window-switcher
 
 ### Displays (Shikane)
 
@@ -182,13 +182,13 @@ bindsym --no-repeat --to-code $mod+backslash exec noctalia msg keyboard-layout-c
     bindsym --no-repeat $mod+o exec $workspace_overview
     # Three-finger swipe: up opens the overview, down closes it, sideways changes
     # workspace. Inside the overview, two-finger scrolling moves around.
-    bindgesture swipe:3:up exec sway-overview --open
-    bindgesture swipe:3:down exec sway-overview --close
+    bindgesture swipe:3:up exec swayexpo --open
+    bindgesture swipe:3:down exec swayexpo --close
     bindgesture swipe:3:left workspace next_on_output
     bindgesture swipe:3:right workspace prev_on_output
 
     # Force-close a stuck workspace overview, on the lock screen too.
-    bindsym --locked --no-repeat $mod+Shift+Escape exec pkill -KILL -x sway-overview
+    bindsym --locked --no-repeat $mod+Shift+Escape exec pkill -KILL -x 'swayexpo|sway-overview'
 
     # Toggle the Noctalia bar.
     bindsym --no-repeat $mod+Control+c exec noctalia msg bar-toggle

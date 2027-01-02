@@ -92,7 +92,7 @@ delay_ms = 100
 
     [hot_corners.top_left]
     action = "command"
-    command = "command -v sway-overview >/dev/null && exec sway-overview || exec noctalia msg window-switcher"
+    command = "command -v swayexpo >/dev/null && exec swayexpo || exec noctalia msg window-switcher"
 
 [idle]
 behavior_order = [ "lock", "screen-off", "lock-and-suspend" ]
